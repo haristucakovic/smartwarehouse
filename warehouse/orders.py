@@ -1,0 +1,32 @@
+from dataclasses import dataclass, field
+from enum import StrEnum
+
+
+class OrderStatus(StrEnum):
+    CREATED = "Created"
+    RESERVED = "Reserved"
+    PARTIALLY_SHIPPED = "Partially shipped"
+    SHIPPED = "Shipped"
+    CANCELLED = "Cancelled"
+    PARTIALLY_CANCELLED = "Partially cancelled"
+
+
+@dataclass
+class OrderItem:
+    sku: str
+    ordered: int
+    reserved: int = 0
+    shipped: int = 0
+    cancelled: int = 0
+
+
+@dataclass
+class Order:
+    id: int
+    items: dict[str, OrderItem]
+    status: OrderStatus = OrderStatus.CREATED
+    history: list[str] = field(default_factory=lambda: ["Order created"])
+
+    def record(self, status: OrderStatus, message: str) -> None:
+        self.status = status
+        self.history.append(message)
