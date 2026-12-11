@@ -18,3 +18,8 @@ class Inventory:
     @property
     def physical(self) -> int:
         return self.available + self.reserved
+
+    @property
+    def low(self) -> bool:
+        threshold = self.product.threshold
+        return threshold is not None and self.available <= threshold

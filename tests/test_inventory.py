@@ -55,3 +55,11 @@ def test_summary_reserved_order_counts_actual_units(store):
     store.reserve(order.id)
 
     assert store.summary() == {"products": 2, "available": 96, "reserved": 9, "active": 1, "completed": 0}
+
+
+def test_register_stock_at_threshold_flags_replenishment(store):
+    entry = store.register(Product("SSD", "Drive", "Storage", 2), 2)
+
+    assert entry.low
+    store.receive("SSD", 1)
+    assert not entry.low
