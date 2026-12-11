@@ -27,6 +27,11 @@ class Warehouse:
         stock = self.stock(sku)
         stock.available += quantity(count)
 
+    def receive_batch(self, deliveries: list[tuple[str, int]]) -> None:
+        receipts = {sku.strip().upper(): count for sku, count in deliveries}
+        for sku, count in receipts.items():
+            self.receive(sku, count)
+
     def create_order(
         self, quantities: dict[str, int], priority: OrderPriority = OrderPriority.NORMAL
     ) -> Order:
