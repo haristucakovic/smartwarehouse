@@ -101,3 +101,15 @@ def test_reserve_available_plus_one_rejects_whole_order(store):
         store.reserve(order.id)
 
     assert order.status == OrderStatus.CREATED
+
+
+def test_reserve_after_last_unit_allocated_rejects_next_order(store):
+    first = store.create_order({"KEY": 5})
+    next_order = store.create_order({"KEY": 1})
+    store.reserve(first.id)
+
+    with pytest.raises(ValueError, match="Insufficient"):
+        store.reserve(next_order.id)
+
+    assert next_order.status == OrderStatus.CREATED
+    assert store.stock("KEY").reserved == 5
