@@ -73,3 +73,17 @@ class Warehouse:
         remaining = any(line.reserved for line in order.items.values())
         status = OrderStatus.PARTIALLY_SHIPPED if remaining else OrderStatus.SHIPPED
         order.record(status, "Shipped " + ", ".join(f"{n} × {sku}" for sku, n in quantities.items()))
+
+    def cancel(self, order_id: int) -> None:
+        order = self.orders[order_id]
+        if order.status not in (OrderStatus.CREATED, OrderStatus.RESERVED, OrderStatus.PARTIALLY_SHIPPED):
+            raise ValueError("This order has no open quantities to cancel.")
+        for line in order.items.values():
+            stock = self.stock(line.sku)
+            stock.available += line.reserved
+            stock.reserved -= line.reserved
+            line.cancelled = line.ordered - line.shipped
+            line.reserved = 0
+        partial = any(line.shipped for line in order.items.values())
+        status = OrderStatus.PARTIALLY_CANCELLED if partial else OrderStatus.CANCELLED
+        order.record(status, "Open quantities cancelled")

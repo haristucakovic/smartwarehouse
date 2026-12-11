@@ -45,3 +45,14 @@ def test_reserve_order_within_available_transfers_quantity(store, count):
 
     assert (store.stock("MON").available, store.stock("MON").reserved) == (100 - count, count)
     assert order.items["MON"].reserved == count
+
+
+def test_cancel_order_unshipped_order_releases_reservation(store):
+    order = store.create_order({"MON": 10})
+    store.reserve(order.id)
+
+    store.cancel(order.id)
+
+    assert order.status == OrderStatus.CANCELLED
+    assert order.items["MON"].cancelled == 10
+    assert (store.stock("MON").available, store.stock("MON").reserved) == (100, 0)
