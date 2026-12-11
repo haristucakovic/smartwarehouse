@@ -25,7 +25,10 @@ class Warehouse:
 
     def receive(self, sku: str, count: int) -> None:
         stock = self.stock(sku)
-        stock.available += quantity(count)
+        units = quantity(count)
+        if units > 250:
+            raise ValueError("Receive at most 250 units per receipt.")
+        stock.available += units
 
     def create_order(
         self, quantities: dict[str, int], priority: OrderPriority = OrderPriority.NORMAL
