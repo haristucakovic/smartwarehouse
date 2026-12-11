@@ -82,3 +82,13 @@ def test_create_order_high_priority_retains_priority(store):
     order = store.create_order({"KEY": 1}, "High")
 
     assert order.priority.value == "High"
+
+
+def test_pending_mixed_priorities_orders_by_priority_then_creation(store):
+    first = store.create_order({"MON": 1})
+    urgent = store.create_order({"KEY": 1}, "High")
+    later = store.create_order({"KEY": 2}, "High")
+    closed = store.create_order({"MON": 2})
+    store.cancel(closed.id)
+
+    assert store.pending() == [urgent, later, first]

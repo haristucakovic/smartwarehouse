@@ -90,3 +90,7 @@ class Warehouse:
         partial = any(line.shipped for line in order.items.values())
         status = OrderStatus.PARTIALLY_CANCELLED if partial else OrderStatus.CANCELLED
         order.record(status, "Open quantities cancelled")
+
+    def pending(self) -> list[Order]:
+        active = (order for order in self.orders.values() if order.active)
+        return sorted(active, key=lambda order: (order.priority != OrderPriority.HIGH, order.id))

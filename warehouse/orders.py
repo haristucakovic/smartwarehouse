@@ -33,6 +33,10 @@ class Order:
     status: OrderStatus = OrderStatus.CREATED
     history: list[str] = field(default_factory=lambda: ["Order created"])
 
+    @property
+    def active(self) -> bool:
+        return self.status in (OrderStatus.CREATED, OrderStatus.RESERVED, OrderStatus.PARTIALLY_SHIPPED)
+
     def record(self, status: OrderStatus, message: str) -> None:
         self.status = status
         self.history.append(message)
