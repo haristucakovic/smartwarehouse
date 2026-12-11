@@ -12,7 +12,7 @@
     <nav aria-label="Workspace">
       <a href="/" {% if request.endpoint == 'overview' %}aria-current="page"{% endif %}>Overview</a>
       <a href="/inventory" {% if request.endpoint == 'inventory' %}aria-current="page"{% endif %}>Products &amp; inventory</a>
-      {% block nav_links %}{% endblock %}
+      <a href="/orders" {% if request.path.startswith('/orders') %}aria-current="page"{% endif %}>Orders</a>
     </nav>
     <div class="rail-foot">{% block tools %}{% endblock %}</div>
   </aside>

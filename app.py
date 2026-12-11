@@ -48,6 +48,12 @@ def create_app(store: Warehouse | None = None) -> Flask:
         app.extensions["warehouse"].receive(request.form["sku"], integer(request.form["count"]))
         return redirect(url_for("inventory"), 303)
 
+    @app.get("/orders")
+    def orders():
+        warehouse = app.extensions["warehouse"]
+        completed = [order for order in reversed(warehouse.orders.values()) if not order.active]
+        return render_template("orders.html", pending=warehouse.pending(), completed=completed)
+
     return app
 
 
