@@ -22,3 +22,24 @@ def test_inventory_get_lists_registered_products(client):
 
     assert b"Monitor" in response.data
     assert b"Physical" in response.data
+
+
+def test_update_order_shipment_and_return_records_balances(client, store):
+    response = client.post("/orders", data={"qty:MON": "4", "priority": "High"})
+    assert response.location == "/orders/1"
+    assert client.post("/orders/1/reserve").status_code == 303
+    assert client.post("/orders/1/ship", data={"qty:MON": "2"}).status_code == 303
+    assert client.post("/orders/1/ship-all").status_code == 303
+
+    page = client.post("/orders/1/return", data={"qty:MON": "1"}, follow_redirects=True)
+
+    assert b"Partially returned" in page.data
+    assert store.stock("MON").physical == 97
+
+
+def test_receive_invalid_form_explains_error_without_change(client, store):
+    response = client.post("/inventory/receive", data={"sku": "MON", "count": "half"})
+
+    assert response.status_code == 400
+    assert b"whole number" in response.data
+    assert store.stock("MON").available == 100
