@@ -48,3 +48,10 @@ def test_receive_delivery_increases_available_and_physical(store):
 def test_receive_unknown_sku_rejects_delivery(store):
     with pytest.raises(ValueError, match="Unknown SKU"):
         store.receive("SSD", 2)
+
+
+def test_summary_reserved_order_counts_actual_units(store):
+    order = store.create_order({"MON": 9})
+    store.reserve(order.id)
+
+    assert store.summary() == {"products": 2, "available": 96, "reserved": 9, "active": 1, "completed": 0}

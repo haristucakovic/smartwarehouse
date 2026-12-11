@@ -112,3 +112,14 @@ class Warehouse:
         complete = all(line.returned == line.shipped for line in order.items.values())
         status = OrderStatus.RETURNED if complete else OrderStatus.PARTIALLY_RETURNED
         order.record(status, "Returned " + ", ".join(f"{n} × {sku}" for sku, n in quantities.items()))
+
+    def summary(self) -> dict[str, int]:
+        stock = self.inventory.values()
+        active = len(self.pending())
+        return {
+            "products": len(self.inventory),
+            "available": sum(entry.available for entry in stock),
+            "reserved": sum(entry.reserved for entry in stock),
+            "active": active,
+            "completed": len(self.orders) - active,
+        }
