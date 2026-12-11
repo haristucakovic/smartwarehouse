@@ -43,3 +43,13 @@ def test_receive_invalid_form_explains_error_without_change(client, store):
     assert response.status_code == 400
     assert b"whole number" in response.data
     assert store.stock("MON").available == 100
+
+
+def test_reset_demo_explicit_post_replaces_only_current_workspace(client, store):
+    assert client.get("/demo/reset").status_code == 405
+
+    response = client.post("/demo/reset", follow_redirects=True)
+
+    assert b"Replenishment watch" in response.data
+    assert b"MON-24" in client.get("/inventory").data
+    assert set(store.inventory) == {"MON", "KEY"}

@@ -14,7 +14,7 @@
       <a href="/inventory" {% if request.endpoint == 'inventory' %}aria-current="page"{% endif %}>Products &amp; inventory</a>
       <a href="/orders" {% if request.path.startswith('/orders') %}aria-current="page"{% endif %}>Orders</a>
     </nav>
-    <div class="rail-foot">{% block tools %}{% endblock %}</div>
+    <div class="rail-foot"><form method="post" action="/demo/reset" onsubmit="return confirm('Replace all current warehouse records with the original demo data?')"><button class="reset">Reset demo data</button></form></div>
   </aside>
   <main>
     <header><div class="crumb">Warehouse operations / {{ self.title() }}</div><h1>{{ self.title() }}</h1></header>

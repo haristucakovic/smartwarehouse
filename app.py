@@ -88,6 +88,11 @@ def create_app(store: Warehouse | None = None) -> Flask:
             abort(404)
         return redirect(url_for("order_details", order_id=order_id), 303)
 
+    @app.post("/demo/reset")
+    def reset_demo():
+        app.extensions["warehouse"] = demo_warehouse()
+        return redirect(url_for("overview"), 303)
+
     return app
 
 

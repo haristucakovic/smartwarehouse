@@ -39,3 +39,4 @@ details[open] summary {margin-bottom: 16px}
 .secondary {background: white; color: var(--accent)}
 .secondary:hover {background: #e9f2ef}
 li {padding: 3px 0}
+.reset {background: transparent; border-color: #77908f; color: #e8eeeb}
