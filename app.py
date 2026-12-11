@@ -52,7 +52,14 @@ def create_app(store: Warehouse | None = None) -> Flask:
     def orders():
         warehouse = app.extensions["warehouse"]
         completed = [order for order in reversed(warehouse.orders.values()) if not order.active]
-        return render_template("orders.html", pending=warehouse.pending(), completed=completed)
+        return render_template("orders.html", pending=warehouse.pending(), completed=completed,
+                               stocks=warehouse.inventory.values())
+
+    @app.post("/orders")
+    def create_order():
+        warehouse = app.extensions["warehouse"]
+        warehouse.create_order(form_quantities(), request.form["priority"])
+        return redirect(url_for("orders"), 303)
 
     return app
 
@@ -62,3 +69,8 @@ def integer(value: str) -> int:
         return int(value)
     except ValueError:
         raise ValueError("Enter a whole number for the quantity.") from None
+
+
+def form_quantities() -> dict[str, int]:
+    return {key[4:]: integer(value) for key, value in request.form.items()
+            if key.startswith("qty:") and value.strip()}

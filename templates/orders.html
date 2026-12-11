@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Orders{% endblock %}
 {% block content %}
+<section><details><summary>Create order</summary>
+<form method="post" action="/orders">
+<p>Enter units for each product to include.</p>
+<div class="fields">{% for s in stocks %}<label>{{ s.product.sku }} · {{ s.product.name }}<input type="number" min="1" name="qty:{{ s.product.sku }}"></label>{% endfor %}</div>
+<label>Priority<select name="priority"><option>Normal</option><option>High</option></select></label><button>Create order</button>
+</form></details></section>
 {% for heading, group in [('Processing queue', pending), ('Completed orders', completed)] %}
 <section><h2>{{ heading }} <small>({{ group|length }})</small></h2>
 <table><thead><tr><th>Order / sequence</th><th>Products</th><th>Priority</th><th>Status</th></tr></thead><tbody>
