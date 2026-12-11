@@ -53,3 +53,23 @@ class Warehouse:
             stock.reserved += line.ordered
             line.reserved = line.ordered
         order.record(OrderStatus.RESERVED, "Stock reserved")
+
+    def ship(self, order_id: int, quantities: dict[str, int] | None = None) -> None:
+        order = self.orders[order_id]
+        if order.status not in (OrderStatus.RESERVED, OrderStatus.PARTIALLY_SHIPPED):
+            raise ValueError("Reserve the order before shipping.")
+        if quantities is None:
+            quantities = {sku: line.reserved for sku, line in order.items.items() if line.reserved}
+        if not quantities:
+            raise ValueError("Enter a shipment quantity.")
+        for sku, count in quantities.items():
+            if sku not in order.items or quantity(count) > order.items[sku].reserved:
+                raise ValueError(f"Shipment exceeds reservation for {sku}.")
+        for sku, count in quantities.items():
+            line = order.items[sku]
+            line.reserved -= count
+            line.shipped += count
+            self.stock(sku).reserved -= count
+        remaining = any(line.reserved for line in order.items.values())
+        status = OrderStatus.PARTIALLY_SHIPPED if remaining else OrderStatus.SHIPPED
+        order.record(status, "Shipped " + ", ".join(f"{n} × {sku}" for sku, n in quantities.items()))
