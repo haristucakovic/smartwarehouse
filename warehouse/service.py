@@ -23,9 +23,9 @@ class Warehouse:
             raise ValueError(f"Unknown SKU: {sku}.")
         return self.inventory[key]
 
-    def receive(self, sku: str, count: int) -> None:
+    def receive(self, sku: str, count: int, pack_size: int = 1) -> None:
         stock = self.stock(sku)
-        stock.available += quantity(count)
+        stock.available += quantity(count) * quantity(pack_size)
 
     def create_order(
         self, quantities: dict[str, int], priority: OrderPriority = OrderPriority.NORMAL
