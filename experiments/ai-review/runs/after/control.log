@@ -1,0 +1,15 @@
+HEAD d74a11f6a6868b9e1034bd48dfd7ab921ad10980
+$ <project>/.venv/bin/python -m pytest -c pytest.ini -p no:cacheprovider -v -s --tb=short --junitxml=<output>/control.xml <project>/experiments/ai-review/acceptance.py
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- <project>/.venv/bin/python
+rootdir: <worktree>
+configfile: pytest.ini
+plugins: cov-7.1.0
+collecting ... collected 2 items
+
+::test_manifest_repeated_product_books_every_line PASSED
+::test_manifest_invalid_later_product_rolls_back_receipt PASSED
+
+- generated xml file: <output>/control.xml -
+============================== 2 passed in 0.02s ===============================
+[exit 0]

@@ -37,3 +37,9 @@ git show 5dd4ae2 -- warehouse/service.py
 Za svako ponavljanje koristiti novo izlazno odredište. Puni hashevi, redoslijed, izlaz komandi i stvarni diff su u experiments/bisect/measured/.
 
 Naknadna provjera svake pojedinačne revizije od commita 10 do 30 potvrdila je tri ispravna i zatim 18 uzastopnih defektnih stanja. Zapis je u experiments/bisect/full-range.log. Ova provjera je dodatna i ne ulazi u ranije navedena mjerenja. Za buduće reprodukcije klasifikator uz izlazni kod traži završnu oznaku sonde. Pad komande ili prazan rezultat bez te oznake vraća 125. Ponovljena pretraga s ovim provjerama ponovo je pronašla isti prvi loš commit.
+
+## Nezavisna AI recenzija grupnog prijema
+
+U evaluaciji od 11. decembra 2026. pet prijavljenih ponašanja reproducirano je na reviziji `442cb33`. F1, F2 i F5 proizlaze iz prepisivanja redova za isti normalizovani SKU (R1). U F5 to čak prikriva neispravnu količinu. F3 i F4 proizlaze iz knjiženja prve stavke prije završetka svih provjera (R2). Za dva unaprijed definisana uzroka izmjereni su TP=2, FP=0 i FN=0. Precision i recall su 100%, a F1-score je 1,00.
+
+Iste tri grupe imale su 45 prolaznih i 20 neuspješnih testova prije ispravke, odnosno 65 prolaznih i 0 neuspješnih poslije. Svih 40 redovnih testova prolazilo je i uz defekt. Razliku su otkrila oba nezavisna kontrolna testa i 18 od 23 dodatna slučaja. Rezervacije monitora i tastatura očuvane su u obje verzije. Ispravka `d74a11f` ispitana je na zasebnoj grani nakon vraćanja prijeloma i uvlačenja u izvezenom bloku koda. Mjerenje je ograničeno na jednu recenziju i dva kontrolna uzroka. [Evaluacija, dokazi i izvještaji](../experiments/ai-review/evaluation.md)

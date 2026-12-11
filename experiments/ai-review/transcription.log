@@ -1,0 +1,2 @@
+Statements parsed in the supplied one-line function: ['validated = []']
+Restored line breaks and class/method indentation. Non-whitespace characters match the supplied block.

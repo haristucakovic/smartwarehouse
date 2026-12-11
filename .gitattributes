@@ -3,3 +3,4 @@ experiments/**/*.log -whitespace
 experiments/**/*prompt.md -whitespace
 experiments/merge-conflict/conflicted.py.txt conflict-marker-size=32
 experiments/merge-conflict/prompt.md conflict-marker-size=32
+experiments/ai-review/runs/**/*.xml -whitespace

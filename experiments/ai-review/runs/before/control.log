@@ -1,0 +1,33 @@
+HEAD 442cb332ce43127088775ffb12cf9af594186f48
+$ <project>/.venv/bin/python -m pytest -c pytest.ini -p no:cacheprovider -v -s --tb=short --junitxml=<output>/control.xml <project>/experiments/ai-review/acceptance.py
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- <project>/.venv/bin/python
+rootdir: <worktree>
+configfile: pytest.ini
+plugins: cov-7.1.0
+collecting ... collected 2 items
+
+::test_manifest_repeated_product_books_every_line FAILED
+::test_manifest_invalid_later_product_rolls_back_receipt FAILED
+
+=================================== FAILURES ===================================
+_______________ test_manifest_repeated_product_books_every_line ________________
+../../experiments/ai-review/acceptance.py:17: in test_manifest_repeated_product_books_every_line
+    assert store.stock("MON").available == 107
+E   AssertionError: assert 104 == 107
+E    +  where 104 = Inventory(product=Product(sku='MON', name='Monitor', category='Displays', threshold=None), available=104, reserved=0).available
+E    +    where Inventory(product=Product(sku='MON', name='Monitor', category='Displays', threshold=None), available=104, reserved=0) = stock('MON')
+E    +      where stock = <warehouse.service.Warehouse object at 0x7fd345a06510>.stock
+____________ test_manifest_invalid_later_product_rolls_back_receipt ____________
+../../experiments/ai-review/acceptance.py:25: in test_manifest_invalid_later_product_rolls_back_receipt
+    assert store.stock("MON").available == 100
+E   AssertionError: assert 103 == 100
+E    +  where 103 = Inventory(product=Product(sku='MON', name='Monitor', category='Displays', threshold=None), available=103, reserved=0).available
+E    +    where Inventory(product=Product(sku='MON', name='Monitor', category='Displays', threshold=None), available=103, reserved=0) = stock('MON')
+E    +      where stock = <warehouse.service.Warehouse object at 0x7fd345a09950>.stock
+- generated xml file: <output>/control.xml -
+=========================== short test summary info ============================
+FAILED ::test_manifest_repeated_product_books_every_line - AssertionError: as...
+FAILED ::test_manifest_invalid_later_product_rolls_back_receipt - AssertionEr...
+============================== 2 failed in 0.02s ===============================
+[exit 1]
