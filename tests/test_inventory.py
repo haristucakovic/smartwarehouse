@@ -21,3 +21,18 @@ def test_product_mixed_case_sku_normalizes_identifier():
 
     assert product.sku == "MON-24"
     assert product.name == "Monitor"
+
+
+
+def test_register_duplicate_sku_preserves_stock(store):
+    with pytest.raises(ValueError, match="already registered"):
+        store.register(Product("mon", "Other", "Displays"), 0)
+
+    assert store.inventory["MON"].physical == 100
+
+
+def test_register_negative_stock_leaves_catalog_unchanged(store):
+    with pytest.raises(ValueError):
+        store.register(Product("NEW", "Drive", "Storage"), -1)
+
+    assert "NEW" not in store.inventory
