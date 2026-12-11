@@ -1,6 +1,6 @@
 from .inventory import Inventory, quantity
 from .models import Product
-from .orders import Order, OrderItem, OrderStatus
+from .orders import Order, OrderItem, OrderPriority, OrderStatus
 
 
 class Warehouse:
@@ -26,7 +26,9 @@ class Warehouse:
         stock = self.stock(sku)
         stock.available += quantity(count)
 
-    def create_order(self, quantities: dict[str, int]) -> Order:
+    def create_order(
+        self, quantities: dict[str, int], priority: OrderPriority = OrderPriority.NORMAL
+    ) -> Order:
         if not quantities:
             raise ValueError("Select at least one product.")
         items = {}
@@ -35,7 +37,7 @@ class Warehouse:
             if key in items:
                 raise ValueError("Each SKU must appear only once.")
             items[key] = OrderItem(key, quantity(count))
-        order = Order(len(self.orders) + 1, items)
+        order = Order(len(self.orders) + 1, items, OrderPriority(priority))
         self.orders[order.id] = order
         return order
 

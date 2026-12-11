@@ -76,3 +76,9 @@ def test_ship_order_created_order_rejects_dispatch(store):
         store.ship(order.id)
 
     assert order.status == OrderStatus.CREATED
+
+
+def test_create_order_high_priority_retains_priority(store):
+    order = store.create_order({"KEY": 1}, "High")
+
+    assert order.priority.value == "High"

@@ -2,6 +2,11 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 
+class OrderPriority(StrEnum):
+    NORMAL = "Normal"
+    HIGH = "High"
+
+
 class OrderStatus(StrEnum):
     CREATED = "Created"
     RESERVED = "Reserved"
@@ -24,6 +29,7 @@ class OrderItem:
 class Order:
     id: int
     items: dict[str, OrderItem]
+    priority: OrderPriority = OrderPriority.NORMAL
     status: OrderStatus = OrderStatus.CREATED
     history: list[str] = field(default_factory=lambda: ["Order created"])
 
