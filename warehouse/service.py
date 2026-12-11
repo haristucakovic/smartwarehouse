@@ -49,7 +49,7 @@ class Warehouse:
             raise ValueError("Only a created order can be reserved.")
         for line in order.items.values():
             stock = self.stock(line.sku)
-            if line.ordered > stock.available:
+            if line.ordered >= stock.available:
                 raise ValueError(f"Insufficient available stock for {line.sku}.")
         for line in order.items.values():
             stock = self.stock(line.sku)
