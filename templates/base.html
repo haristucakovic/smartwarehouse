@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Overview{% endblock %} · Smart Warehouse</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='warehouse.css') }}">
+</head>
+<body>
+  <aside>
+    <a class="brand" href="/"><span class="monogram">SW</span><strong>Smart Warehouse</strong></a>
+    <nav aria-label="Workspace">
+      <a href="/" {% if request.endpoint == 'overview' %}aria-current="page"{% endif %}>Overview</a>
+      {% block nav_links %}{% endblock %}
+    </nav>
+    <div class="rail-foot">{% block tools %}{% endblock %}</div>
+  </aside>
+  <main>
+    <header><div class="crumb">Warehouse operations / {{ self.title() }}</div><h1>{{ self.title() }}</h1></header>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
