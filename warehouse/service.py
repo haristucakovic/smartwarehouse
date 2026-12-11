@@ -94,3 +94,21 @@ class Warehouse:
     def pending(self) -> list[Order]:
         active = (order for order in self.orders.values() if order.active)
         return sorted(active, key=lambda order: (order.priority != OrderPriority.HIGH, order.id))
+
+    def return_goods(self, order_id: int, quantities: dict[str, int]) -> None:
+        order = self.orders[order_id]
+        if order.status not in (OrderStatus.SHIPPED, OrderStatus.PARTIALLY_CANCELLED,
+                                OrderStatus.PARTIALLY_RETURNED):
+            raise ValueError("Finish shipping or cancel the remainder before recording a return.")
+        if not quantities:
+            raise ValueError("Enter a return quantity.")
+        for sku, count in quantities.items():
+            line = order.items.get(sku)
+            if line is None or quantity(count) > line.shipped - line.returned:
+                raise ValueError(f"Return exceeds outstanding shipped quantity for {sku}.")
+        for sku, count in quantities.items():
+            order.items[sku].returned += count
+            self.stock(sku).available += count
+        complete = all(line.returned == line.shipped for line in order.items.values())
+        status = OrderStatus.RETURNED if complete else OrderStatus.PARTIALLY_RETURNED
+        order.record(status, "Returned " + ", ".join(f"{n} × {sku}" for sku, n in quantities.items()))

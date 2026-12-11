@@ -12,6 +12,8 @@ class OrderStatus(StrEnum):
     RESERVED = "Reserved"
     PARTIALLY_SHIPPED = "Partially shipped"
     SHIPPED = "Shipped"
+    PARTIALLY_RETURNED = "Partially returned"
+    RETURNED = "Returned"
     CANCELLED = "Cancelled"
     PARTIALLY_CANCELLED = "Partially cancelled"
 
@@ -23,6 +25,7 @@ class OrderItem:
     reserved: int = 0
     shipped: int = 0
     cancelled: int = 0
+    returned: int = 0
 
 
 @dataclass
