@@ -23,6 +23,7 @@ def create_app(store: Warehouse | None = None) -> Flask:
 
     @app.get("/")
     def overview():
-        return render_template("overview.html")
+        warehouse = app.extensions["warehouse"]
+        return render_template("overview.html", store=warehouse, totals=warehouse.summary())
 
     return app

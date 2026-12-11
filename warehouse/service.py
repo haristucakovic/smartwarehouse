@@ -5,6 +5,7 @@ from .orders import Order, OrderItem, OrderPriority, OrderStatus
 
 class Warehouse:
     def __init__(self):
+        self.activity: list[tuple[int, str]] = []
         self.orders: dict[int, Order] = {}
         self.inventory: dict[str, Inventory] = {}
 
@@ -39,6 +40,7 @@ class Warehouse:
             items[key] = OrderItem(key, quantity(count))
         order = Order(len(self.orders) + 1, items, OrderPriority(priority))
         self.orders[order.id] = order
+        self.activity.append((order.id, order.history[-1]))
         return order
 
     def reserve(self, order_id: int) -> None:
@@ -54,7 +56,7 @@ class Warehouse:
             stock.available -= line.ordered
             stock.reserved += line.ordered
             line.reserved = line.ordered
-        order.record(OrderStatus.RESERVED, "Stock reserved")
+        self._record(order, OrderStatus.RESERVED, "Stock reserved")
 
     def ship(self, order_id: int, quantities: dict[str, int] | None = None) -> None:
         order = self.orders[order_id]
@@ -74,7 +76,7 @@ class Warehouse:
             self.stock(sku).reserved -= count
         remaining = any(line.reserved for line in order.items.values())
         status = OrderStatus.PARTIALLY_SHIPPED if remaining else OrderStatus.SHIPPED
-        order.record(status, "Shipped " + ", ".join(f"{n} × {sku}" for sku, n in quantities.items()))
+        self._record(order, status, "Shipped " + ", ".join(f"{n} × {sku}" for sku, n in quantities.items()))
 
     def cancel(self, order_id: int) -> None:
         order = self.orders[order_id]
@@ -89,7 +91,7 @@ class Warehouse:
             line.reserved = 0
         partial = any(line.shipped for line in order.items.values())
         status = OrderStatus.PARTIALLY_CANCELLED if partial else OrderStatus.CANCELLED
-        order.record(status, "Open quantities cancelled")
+        self._record(order, status, "Open quantities cancelled")
 
     def pending(self) -> list[Order]:
         active = (order for order in self.orders.values() if order.active)
@@ -111,7 +113,7 @@ class Warehouse:
             self.stock(sku).available += count
         complete = all(line.returned == line.shipped for line in order.items.values())
         status = OrderStatus.RETURNED if complete else OrderStatus.PARTIALLY_RETURNED
-        order.record(status, "Returned " + ", ".join(f"{n} × {sku}" for sku, n in quantities.items()))
+        self._record(order, status, "Returned " + ", ".join(f"{n} × {sku}" for sku, n in quantities.items()))
 
     def summary(self) -> dict[str, int]:
         stock = self.inventory.values()
@@ -123,3 +125,7 @@ class Warehouse:
             "active": active,
             "completed": len(self.orders) - active,
         }
+
+    def _record(self, order: Order, status: OrderStatus, message: str) -> None:
+        order.record(status, message)
+        self.activity.append((order.id, message))

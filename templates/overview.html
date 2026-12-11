@@ -1,1 +1,20 @@
 {% extends "base.html" %}
+{% block content %}
+<div class="metrics">
+{% for key, label in [('products','Registered products'), ('available','Available units'), ('reserved','Reserved units'), ('active','Active orders')] %}
+  <div><small>{{ label }}</small><strong>{{ totals[key] }}</strong></div>
+{% endfor %}
+</div>
+<section><h2>Replenishment watch</h2>
+<table><thead><tr><th>SKU</th><th>Product</th><th>Available</th><th>Threshold</th></tr></thead><tbody>
+{% for stock in store.inventory.values() if stock.low %}
+<tr><td><code>{{ stock.product.sku }}</code></td><td>{{ stock.product.name }}</td><td>{{ stock.available }}</td><td>{{ stock.product.threshold }}</td></tr>
+{% else %}<tr><td colspan="4">All products are above their stock thresholds.</td></tr>{% endfor %}
+</tbody></table></section>
+<section><h2>Recent order activity</h2>
+<table><thead><tr><th>Order</th><th>Activity</th></tr></thead><tbody>
+{% for id, event in store.activity[:-7:-1] %}
+<tr><td>WO-{{ '%04d'|format(id) }}</td><td>{{ event }}</td></tr>
+{% else %}<tr><td colspan="2">No order activity yet.</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}
