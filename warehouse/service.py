@@ -1,9 +1,11 @@
 from .inventory import Inventory, quantity
 from .models import Product
+from .orders import Order, OrderItem, OrderStatus
 
 
 class Warehouse:
     def __init__(self):
+        self.orders: dict[int, Order] = {}
         self.inventory: dict[str, Inventory] = {}
 
     def register(self, product: Product, initial: int) -> Inventory:
@@ -23,3 +25,16 @@ class Warehouse:
     def receive(self, sku: str, count: int) -> None:
         stock = self.stock(sku)
         stock.available += quantity(count)
+
+    def create_order(self, quantities: dict[str, int]) -> Order:
+        if not quantities:
+            raise ValueError("Select at least one product.")
+        items = {}
+        for sku, count in quantities.items():
+            key = self.stock(sku).product.sku
+            if key in items:
+                raise ValueError("Each SKU must appear only once.")
+            items[key] = OrderItem(key, quantity(count))
+        order = Order(len(self.orders) + 1, items)
+        self.orders[order.id] = order
+        return order
