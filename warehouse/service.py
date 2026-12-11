@@ -28,9 +28,15 @@ class Warehouse:
         stock.available += quantity(count)
 
     def receive_batch(self, deliveries: list[tuple[str, int]]) -> None:
-        receipts = {sku.strip().upper(): count for sku, count in deliveries}
-        for sku, count in receipts.items():
-            self.receive(sku, count)
+        validated = []
+        # Phase 1: Resolve and validate without changing inventory.
+        for sku, count in deliveries:
+            stock = self.stock(sku)
+            units = quantity(count)
+            validated.append((stock, units))
+        # Phase 2: Apply all validated deliveries.
+        for stock, units in validated:
+            stock.available += units
 
     def create_order(
         self, quantities: dict[str, int], priority: OrderPriority = OrderPriority.NORMAL
