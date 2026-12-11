@@ -15,7 +15,7 @@ def experiment(temp, output):
     checkout = temp / "history"
     subprocess.run(["git", "clone", "--quiet", "--local", "--no-hardlinks", str(ROOT), str(checkout)], check=True)
     probe = shutil.copy(HERE / "probe.py.in", temp / "probe.py")
-    runner = [sys.executable, "-B", probe]
+    runner = ["sh", HERE / "classify.sh", sys.executable, "-B", probe]
 
     def call(*args, accepted=(0,)):
         result = subprocess.run(args, cwd=checkout, stdout=subprocess.PIPE,
@@ -41,10 +41,7 @@ def experiment(temp, output):
         try:
             call("git", "bisect", "bad", bad)
             call("git", "bisect", "good", good)
-            # The shell wrapper maps interpreter launch failures to an untestable revision.
-            search = call("git", "bisect", "run", "sh", "-c",
-                          '"$@"; case $? in 0) exit 0;; 1) exit 1;; *) exit 125;; esac',
-                          "probe", *runner).stdout
+            search = call("git", "bisect", "run", *runner).stdout
             elapsed = perf_counter() - start
             first = call("git", "rev-parse", "refs/bisect/bad").stdout.strip()
             (output / "bisect.log").write_text(call("git", "bisect", "log").stdout)

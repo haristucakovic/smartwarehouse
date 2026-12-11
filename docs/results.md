@@ -35,3 +35,5 @@ git show 5dd4ae2 -- warehouse/service.py
 ```
 
 Za svako ponavljanje koristiti novo izlazno odredište. Puni hashevi, redoslijed, izlaz komandi i stvarni diff su u experiments/bisect/measured/.
+
+Naknadna provjera svake pojedinačne revizije od commita 10 do 30 potvrdila je tri ispravna i zatim 18 uzastopnih defektnih stanja. Zapis je u experiments/bisect/full-range.log. Ova provjera je dodatna i ne ulazi u ranije navedena mjerenja. Za buduće reprodukcije klasifikator uz izlazni kod traži završnu oznaku sonde. Pad komande ili prazan rezultat bez te oznake vraća 125. Ponovljena pretraga s ovim provjerama ponovo je pronašla isti prvi loš commit.

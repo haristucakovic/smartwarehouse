@@ -30,10 +30,12 @@ def main():
     print(f"available, reserved, physical, shipped, cancelled: expected={expected}, actual={actual}")
     if actual == (100, 0, 100, 20, 10):
         print("FAIL: available stock after cancellation is 100, expected 80.")
+        print("VERDICT PHANTOM STOCK")
         return 1
     if actual != expected:
         print("SKIP: unexpected result outside the experimental signature.")
         return 125
+    print("VERDICT GOOD")
     return 0
 
 
