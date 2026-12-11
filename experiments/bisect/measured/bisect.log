@@ -1,0 +1,18 @@
+git bisect start
+# status: waiting for both 'good' and 'bad' commits
+# bad: [55a6fe40a7b9ca0238b51cb4e12f7d1483b90cdf] Reset demo records and document local startup
+git bisect bad 55a6fe40a7b9ca0238b51cb4e12f7d1483b90cdf
+# status: waiting for 'good' commit(s), 'bad' commit known
+# good: [21f93f227dcc248f3e0944989c01986570a6f25a] Release outstanding reservations on cancellation
+git bisect good 21f93f227dcc248f3e0944989c01986570a6f25a
+# bad: [57fc5c90bcb96a48bf751f955ae1cb096199cce9] Initialize Flask with isolated in-memory application state
+git bisect bad 57fc5c90bcb96a48bf751f955ae1cb096199cce9
+# bad: [f322fb834732d83dfda3b44c65bcf57417013ae4] Accept returns against outstanding shipped quantities
+git bisect bad f322fb834732d83dfda3b44c65bcf57417013ae4
+# good: [bca3790c4b120a15f23349e2d5c26819d4255101] Assign priority when recording an order
+git bisect good bca3790c4b120a15f23349e2d5c26819d4255101
+# bad: [f4eec981d3ab7bd7de0fb916ae3f59cf3d336e5f] Sequence pending orders by priority and arrival
+git bisect bad f4eec981d3ab7bd7de0fb916ae3f59cf3d336e5f
+# bad: [5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6] Consolidate stock adjustments for cancelled lines
+git bisect bad 5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6
+# first 'bad' commit: [5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6] Consolidate stock adjustments for cancelled lines

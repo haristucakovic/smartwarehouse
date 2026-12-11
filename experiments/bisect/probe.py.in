@@ -1,0 +1,46 @@
+"""Standalone historical oracle. Run a temporary copy outside the checkout."""
+from pathlib import Path
+import subprocess
+import sys
+import traceback
+
+sys.path.insert(0, str(Path.cwd()))
+
+
+def measure():
+    from warehouse.models import Product
+    from warehouse.service import Warehouse
+
+    store = Warehouse()
+    stock = store.register(Product("MON", "Monitor", "Displays"), 100)
+    order = store.create_order({"MON": 30})
+    store.reserve(order.id)
+    store.ship(order.id, {"MON": 20})
+    assert (stock.available, stock.reserved, stock.physical) == (70, 10, 80)
+    store.cancel(order.id)
+    line = order.items["MON"]
+    return stock.available, stock.reserved, stock.physical, line.shipped, line.cancelled
+
+
+def main():
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    print(f"PROBE {revision}", flush=True)
+    expected = (80, 0, 80, 20, 10)
+    actual = measure()
+    print(f"available, reserved, physical, shipped, cancelled: expected={expected}, actual={actual}")
+    if actual == (100, 0, 100, 20, 10):
+        print("FAIL: available stock after cancellation is 100, expected 80.")
+        return 1
+    if actual != expected:
+        print("SKIP: unexpected result outside the experimental signature.")
+        return 125
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        result = main()
+    except Exception:
+        traceback.print_exc()
+        result = 125
+    sys.exit(result)

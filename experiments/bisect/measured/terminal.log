@@ -1,0 +1,172 @@
+$ git rev-parse bisect-good
+21f93f227dcc248f3e0944989c01986570a6f25a
+[exit 0]
+$ git rev-parse bisect-bad
+55a6fe40a7b9ca0238b51cb4e12f7d1483b90cdf
+[exit 0]
+$ git checkout --detach 21f93f227dcc248f3e0944989c01986570a6f25a
+HEAD is now at 21f93f2 Release outstanding reservations on cancellation
+[exit 0]
+$ <project>/.venv/bin/python -B /tmp/tmp191mxmty/probe.py
+PROBE 21f93f227dcc248f3e0944989c01986570a6f25a
+available, reserved, physical, shipped, cancelled: expected=(80, 0, 80, 20, 10), actual=(80, 0, 80, 20, 10)
+[exit 0]
+$ git checkout --detach 55a6fe40a7b9ca0238b51cb4e12f7d1483b90cdf
+Previous HEAD position was 21f93f2 Release outstanding reservations on cancellation
+HEAD is now at 55a6fe4 Reset demo records and document local startup
+[exit 0]
+$ <project>/.venv/bin/python -B /tmp/tmp191mxmty/probe.py
+PROBE 55a6fe40a7b9ca0238b51cb4e12f7d1483b90cdf
+available, reserved, physical, shipped, cancelled: expected=(80, 0, 80, 20, 10), actual=(100, 0, 100, 20, 10)
+FAIL: available stock after cancellation is 100, expected 80.
+[exit 1]
+$ git bisect start
+status: waiting for both 'good' and 'bad' commits
+[exit 0]
+$ git bisect bad 55a6fe40a7b9ca0238b51cb4e12f7d1483b90cdf
+status: waiting for 'good' commit(s), 'bad' commit known
+[exit 0]
+$ git bisect good 21f93f227dcc248f3e0944989c01986570a6f25a
+Bisecting: 9 revisions left to test after this (roughly 3 steps)
+[57fc5c90bcb96a48bf751f955ae1cb096199cce9] Initialize Flask with isolated in-memory application state
+[exit 0]
+$ git bisect run sh -c "$@"; case $? in 0) exit 0;; 1) exit 1;; *) exit 125;; esac probe <project>/.venv/bin/python -B /tmp/tmp191mxmty/probe.py
+running 'sh' '-c' '"$@"; case $? in 0) exit 0;; 1) exit 1;; *) exit 125;; esac' 'probe' '<project>/.venv/bin/python' '-B' '/tmp/tmp191mxmty/probe.py'
+PROBE 57fc5c90bcb96a48bf751f955ae1cb096199cce9
+available, reserved, physical, shipped, cancelled: expected=(80, 0, 80, 20, 10), actual=(100, 0, 100, 20, 10)
+FAIL: available stock after cancellation is 100, expected 80.
+Bisecting: 4 revisions left to test after this (roughly 2 steps)
+[f322fb834732d83dfda3b44c65bcf57417013ae4] Accept returns against outstanding shipped quantities
+running 'sh' '-c' '"$@"; case $? in 0) exit 0;; 1) exit 1;; *) exit 125;; esac' 'probe' '<project>/.venv/bin/python' '-B' '/tmp/tmp191mxmty/probe.py'
+PROBE f322fb834732d83dfda3b44c65bcf57417013ae4
+available, reserved, physical, shipped, cancelled: expected=(80, 0, 80, 20, 10), actual=(100, 0, 100, 20, 10)
+FAIL: available stock after cancellation is 100, expected 80.
+Bisecting: 2 revisions left to test after this (roughly 1 step)
+[bca3790c4b120a15f23349e2d5c26819d4255101] Assign priority when recording an order
+running 'sh' '-c' '"$@"; case $? in 0) exit 0;; 1) exit 1;; *) exit 125;; esac' 'probe' '<project>/.venv/bin/python' '-B' '/tmp/tmp191mxmty/probe.py'
+PROBE bca3790c4b120a15f23349e2d5c26819d4255101
+available, reserved, physical, shipped, cancelled: expected=(80, 0, 80, 20, 10), actual=(80, 0, 80, 20, 10)
+Bisecting: 0 revisions left to test after this (roughly 1 step)
+[f4eec981d3ab7bd7de0fb916ae3f59cf3d336e5f] Sequence pending orders by priority and arrival
+running 'sh' '-c' '"$@"; case $? in 0) exit 0;; 1) exit 1;; *) exit 125;; esac' 'probe' '<project>/.venv/bin/python' '-B' '/tmp/tmp191mxmty/probe.py'
+PROBE f4eec981d3ab7bd7de0fb916ae3f59cf3d336e5f
+available, reserved, physical, shipped, cancelled: expected=(80, 0, 80, 20, 10), actual=(100, 0, 100, 20, 10)
+FAIL: available stock after cancellation is 100, expected 80.
+Bisecting: 0 revisions left to test after this (roughly 0 steps)
+[5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6] Consolidate stock adjustments for cancelled lines
+running 'sh' '-c' '"$@"; case $? in 0) exit 0;; 1) exit 1;; *) exit 125;; esac' 'probe' '<project>/.venv/bin/python' '-B' '/tmp/tmp191mxmty/probe.py'
+PROBE 5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6
+available, reserved, physical, shipped, cancelled: expected=(80, 0, 80, 20, 10), actual=(100, 0, 100, 20, 10)
+FAIL: available stock after cancellation is 100, expected 80.
+5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6 is the first 'bad' commit
+commit 5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6
+Author: [redacted]
+Date:   Fri Dec 11 16:53:26 2026 +0100
+
+    Consolidate stock adjustments for cancelled lines
+
+ warehouse/service.py | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+bisect found first 'bad' commit
+[exit 0]
+$ git rev-parse refs/bisect/bad
+5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6
+[exit 0]
+$ git bisect log
+git bisect start
+# status: waiting for both 'good' and 'bad' commits
+# bad: [55a6fe40a7b9ca0238b51cb4e12f7d1483b90cdf] Reset demo records and document local startup
+git bisect bad 55a6fe40a7b9ca0238b51cb4e12f7d1483b90cdf
+# status: waiting for 'good' commit(s), 'bad' commit known
+# good: [21f93f227dcc248f3e0944989c01986570a6f25a] Release outstanding reservations on cancellation
+git bisect good 21f93f227dcc248f3e0944989c01986570a6f25a
+# bad: [57fc5c90bcb96a48bf751f955ae1cb096199cce9] Initialize Flask with isolated in-memory application state
+git bisect bad 57fc5c90bcb96a48bf751f955ae1cb096199cce9
+# bad: [f322fb834732d83dfda3b44c65bcf57417013ae4] Accept returns against outstanding shipped quantities
+git bisect bad f322fb834732d83dfda3b44c65bcf57417013ae4
+# good: [bca3790c4b120a15f23349e2d5c26819d4255101] Assign priority when recording an order
+git bisect good bca3790c4b120a15f23349e2d5c26819d4255101
+# bad: [f4eec981d3ab7bd7de0fb916ae3f59cf3d336e5f] Sequence pending orders by priority and arrival
+git bisect bad f4eec981d3ab7bd7de0fb916ae3f59cf3d336e5f
+# bad: [5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6] Consolidate stock adjustments for cancelled lines
+git bisect bad 5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6
+# first 'bad' commit: [5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6] Consolidate stock adjustments for cancelled lines
+[exit 0]
+$ git bisect reset
+Previous HEAD position was 5dd4ae2 Consolidate stock adjustments for cancelled lines
+HEAD is now at 55a6fe4 Reset demo records and document local startup
+[exit 0]
+$ git rev-list --reverse 21f93f227dcc248f3e0944989c01986570a6f25a..55a6fe40a7b9ca0238b51cb4e12f7d1483b90cdf
+fd026ba0ef6c9f275998ef5c8fde2ae9ef844b93
+bca3790c4b120a15f23349e2d5c26819d4255101
+5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6
+f4eec981d3ab7bd7de0fb916ae3f59cf3d336e5f
+f322fb834732d83dfda3b44c65bcf57417013ae4
+ebc2cea0984978867b4c9fbb045f636825fcd470
+ed652f849a181724b332666822f0fd83563e528a
+2ff783737e7df8169a51a547782ab66bef7bb152
+f9f589b7d960cfc62c055bf4958927c4f999ae8e
+57fc5c90bcb96a48bf751f955ae1cb096199cce9
+558357d8d1c6b9ef9686ed53e77f390a0658e160
+e2b577f84158967e263110027cf04ccd53aad81e
+5c47e170d7db074f6030dbd22b0aadc5a426c8fe
+f0e8967f3481ded21a4bfc458f6c1af9cee19856
+971c245f8b61bb0bfbc1c49c019c095a4b1222cf
+3d196c21a86344e3ab816524ef972058208ff1ce
+b41e4d78a240734f1dd45d4d224138660b9f8f6c
+9439a9e8f5f1296908c4fece9a9d649dae722a9f
+3591f54b1ec08aea95b09c86aaddd32a823bc328
+55a6fe40a7b9ca0238b51cb4e12f7d1483b90cdf
+[exit 0]
+$ git checkout --detach fd026ba0ef6c9f275998ef5c8fde2ae9ef844b93
+Previous HEAD position was 55a6fe4 Reset demo records and document local startup
+HEAD is now at fd026ba Cover cancellation and dispatch transition guards
+[exit 0]
+$ <project>/.venv/bin/python -B /tmp/tmp191mxmty/probe.py
+PROBE fd026ba0ef6c9f275998ef5c8fde2ae9ef844b93
+available, reserved, physical, shipped, cancelled: expected=(80, 0, 80, 20, 10), actual=(80, 0, 80, 20, 10)
+[exit 0]
+$ git checkout --detach bca3790c4b120a15f23349e2d5c26819d4255101
+Previous HEAD position was fd026ba Cover cancellation and dispatch transition guards
+HEAD is now at bca3790 Assign priority when recording an order
+[exit 0]
+$ <project>/.venv/bin/python -B /tmp/tmp191mxmty/probe.py
+PROBE bca3790c4b120a15f23349e2d5c26819d4255101
+available, reserved, physical, shipped, cancelled: expected=(80, 0, 80, 20, 10), actual=(80, 0, 80, 20, 10)
+[exit 0]
+$ git checkout --detach 5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6
+Previous HEAD position was bca3790 Assign priority when recording an order
+HEAD is now at 5dd4ae2 Consolidate stock adjustments for cancelled lines
+[exit 0]
+$ <project>/.venv/bin/python -B /tmp/tmp191mxmty/probe.py
+PROBE 5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6
+available, reserved, physical, shipped, cancelled: expected=(80, 0, 80, 20, 10), actual=(100, 0, 100, 20, 10)
+FAIL: available stock after cancellation is 100, expected 80.
+[exit 1]
+$ git diff 5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6^ 5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6
+diff --git a/warehouse/service.py b/warehouse/service.py
+index d26d744..c0e2b7f 100644
+--- a/warehouse/service.py
++++ b/warehouse/service.py
+@@ -82,8 +82,9 @@ class Warehouse:
+             raise ValueError("This order has no open quantities to cancel.")
+         for line in order.items.values():
+             stock = self.stock(line.sku)
+-            stock.available += line.reserved
+-            stock.reserved -= line.reserved
++            if line.reserved:
++                stock.reserved -= line.reserved
++                stock.available += line.ordered
+             line.cancelled = line.ordered - line.shipped
+             line.reserved = 0
+         partial = any(line.shipped for line in order.items.values())
+[exit 0]
+good=21f93f227dcc248f3e0944989c01986570a6f25a
+bad=55a6fe40a7b9ca0238b51cb4e12f7d1483b90cdf
+first_bad=5dd4ae2b5e83d63b12523cf766f33a23ca5f15f6
+candidates=20
+endpoint_checks=2
+bisect_executions=5
+bisect_seconds=0.230516
+sequential_executions=3
+sequential_seconds=0.124241

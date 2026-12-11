@@ -1,0 +1,3 @@
+experiments/**/*.diff -whitespace
+experiments/**/*.log -whitespace
+experiments/**/*prompt.md -whitespace
