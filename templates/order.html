@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Order WO-{{ '%04d'|format(order.id) }}{% endblock %}
+{% block content %}
+<p><span class="status">{{ order.status }}</span> · {{ order.priority }} priority</p>
+<section><h2>Order quantities</h2><table><thead><tr><th>Product</th>{% for col in ['Ordered','Reserved','Shipped','Cancelled','Returned'] %}<th>{{ col }}</th>{% endfor %}</tr></thead><tbody>
+{% for line in order.items.values() %}<tr><td>{{ line.sku }} · {{ store.stock(line.sku).product.name }}</td>
+<td>{{ line.ordered }}</td><td>{{ line.reserved }}</td><td>{{ line.shipped }}</td><td>{{ line.cancelled }}</td><td>{{ line.returned }}</td></tr>{% endfor %}
+</tbody></table></section>
+<section><h2>Current warehouse stock</h2><table><thead><tr><th>SKU</th><th>Available</th><th>Reserved</th><th>Physical</th></tr></thead><tbody>
+{% for sku in order.items %}{% set s=store.stock(sku) %}<tr><td>{{ sku }}</td><td>{{ s.available }}</td><td>{{ s.reserved }}</td><td>{{ s.physical }}</td></tr>{% endfor %}
+</tbody></table></section>
+<section><h2>Order history</h2><ol>{% for event in order.history %}<li>{{ event }}</li>{% endfor %}</ol></section>
+{% endblock %}

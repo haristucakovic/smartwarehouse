@@ -14,7 +14,7 @@
 <section><h2>Recent order activity</h2>
 <table><thead><tr><th>Order</th><th>Activity</th></tr></thead><tbody>
 {% for id, event in store.activity[:-7:-1] %}
-<tr><td>WO-{{ '%04d'|format(id) }}</td><td>{{ event }}</td></tr>
+<tr><td><a href="{{ url_for('order_details', order_id=id) }}">WO-{{ '%04d'|format(id) }}</a></td><td>{{ event }}</td></tr>
 {% else %}<tr><td colspan="2">No order activity yet.</td></tr>{% endfor %}
 </tbody></table></section>
 {% endblock %}

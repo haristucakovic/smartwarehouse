@@ -10,7 +10,7 @@
 {% for heading, group in [('Processing queue', pending), ('Completed orders', completed)] %}
 <section><h2>{{ heading }} <small>({{ group|length }})</small></h2>
 <table><thead><tr><th>Order / sequence</th><th>Products</th><th>Priority</th><th>Status</th></tr></thead><tbody>
-{% for o in group %}<tr><td>WO-{{ '%04d'|format(o.id) }}</td><td>{% for line in o.items.values() %}{{ line.ordered }} × {{ line.sku }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td><td>{{ o.priority }}</td><td><span class="status">{{ o.status }}</span></td></tr>
+{% for o in group %}<tr><td><a href="{{ url_for('order_details', order_id=o.id) }}">WO-{{ '%04d'|format(o.id) }}</a></td><td>{% for line in o.items.values() %}{{ line.ordered }} × {{ line.sku }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td><td>{{ o.priority }}</td><td><span class="status">{{ o.status }}</span></td></tr>
 {% else %}<tr><td colspan="4">No orders in this list.</td></tr>{% endfor %}
 </tbody></table></section>{% endfor %}
 {% endblock %}

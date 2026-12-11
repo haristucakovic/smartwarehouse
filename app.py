@@ -1,6 +1,6 @@
 from threading import RLock
 
-from flask import Flask, g, redirect, render_template, request, url_for
+from flask import Flask, abort, g, redirect, render_template, request, url_for
 
 from warehouse.demo_data import demo_warehouse
 from warehouse.models import Product
@@ -58,8 +58,16 @@ def create_app(store: Warehouse | None = None) -> Flask:
     @app.post("/orders")
     def create_order():
         warehouse = app.extensions["warehouse"]
-        warehouse.create_order(form_quantities(), request.form["priority"])
-        return redirect(url_for("orders"), 303)
+        order = warehouse.create_order(form_quantities(), request.form["priority"])
+        return redirect(url_for("order_details", order_id=order.id), 303)
+
+    @app.get("/orders/<int:order_id>")
+    def order_details(order_id):
+        warehouse = app.extensions["warehouse"]
+        order = warehouse.orders.get(order_id)
+        if order is None:
+            abort(404)
+        return render_template("order.html", order=order, store=warehouse)
 
     return app
 
