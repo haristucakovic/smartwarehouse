@@ -23,9 +23,9 @@ class Warehouse:
             raise ValueError(f"Unknown SKU: {sku}.")
         return self.inventory[key]
 
-    def receive(self, sku: str, count: int) -> None:
+    def receive(self, sku: str, count: int, pack_size: int = 1) -> None:
         stock = self.stock(sku)
-        units = quantity(count)
+        units = quantity(count) * quantity(pack_size)
         if units > 250:
             raise ValueError("Receive at most 250 units per receipt.")
         stock.available += units
