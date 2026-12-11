@@ -38,3 +38,18 @@ class Warehouse:
         order = Order(len(self.orders) + 1, items)
         self.orders[order.id] = order
         return order
+
+    def reserve(self, order_id: int) -> None:
+        order = self.orders[order_id]
+        if order.status != OrderStatus.CREATED:
+            raise ValueError("Only a created order can be reserved.")
+        for line in order.items.values():
+            stock = self.stock(line.sku)
+            if line.ordered > stock.available:
+                raise ValueError(f"Insufficient available stock for {line.sku}.")
+        for line in order.items.values():
+            stock = self.stock(line.sku)
+            stock.available -= line.ordered
+            stock.reserved += line.ordered
+            line.reserved = line.ordered
+        order.record(OrderStatus.RESERVED, "Stock reserved")

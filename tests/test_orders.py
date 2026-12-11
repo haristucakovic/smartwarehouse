@@ -25,3 +25,23 @@ def test_create_order_invalid_second_line_preserves_order_book(store):
         store.create_order({"MON": 3, "KEY": 0})
 
     assert not store.orders
+
+
+def test_reserve_order_insufficient_second_line_preserves_all_stock(store):
+    order = store.create_order({"MON": 12, "KEY": 6})
+
+    with pytest.raises(ValueError, match="Insufficient"):
+        store.reserve(order.id)
+
+    assert store.stock("MON").available == 100
+    assert order.status == OrderStatus.CREATED
+
+
+@pytest.mark.parametrize("count", [1, 99, 100])
+def test_reserve_order_within_available_transfers_quantity(store, count):
+    order = store.create_order({"MON": count})
+
+    store.reserve(order.id)
+
+    assert (store.stock("MON").available, store.stock("MON").reserved) == (100 - count, count)
+    assert order.items["MON"].reserved == count
