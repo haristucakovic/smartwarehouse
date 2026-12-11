@@ -36,3 +36,15 @@ def test_register_negative_stock_leaves_catalog_unchanged(store):
         store.register(Product("NEW", "Drive", "Storage"), -1)
 
     assert "NEW" not in store.inventory
+
+
+
+def test_receive_delivery_increases_available_and_physical(store):
+    store.receive("mon", 1)
+
+    assert (store.stock("MON").available, store.stock("MON").physical) == (101, 101)
+
+
+def test_receive_unknown_sku_rejects_delivery(store):
+    with pytest.raises(ValueError, match="Unknown SKU"):
+        store.receive("SSD", 2)
