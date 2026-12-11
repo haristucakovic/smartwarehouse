@@ -1,16 +1,16 @@
 # Evaluacija nezavisne AI recenzije metode Warehouse.receive_batch
 
-**Ishod.** Svih pet prijavljenih ponašanja reproducirano je na izvornom commitu. Ona pripadaju dvama unaprijed evidentiranim implementacijskim defektima. Nakon primjene predloženog algoritma prošlo je svih 65 testova.
+AI recenzijom prepoznata su oba unaprijed definisana defekta. Svih pet opisanih scenarija reproducirano je na izvornoj reviziji. Nakon primjene predložene ispravke prošlo je svih 65 testova.
 
-## Sesija i izvorni materijal
+## Metodologija
 
-Evaluacija je izvršena 11. decembra 2026. Tim navodi da je recenzija provedena u novom ChatGPT Temporary Chatu. Odgovor navodi statički pregled dostavljenog prompta, bez vanjskih izvora, pristupa ostatku repozitorija ili pokretanja testova. Tačna oznaka modela i vrijeme generisanja nisu potvrđeni. Kontrolni nalazi i kontrolni testovi bili su sačuvani odvojeno prije pregleda. [Prompt s originalnim diffom](prompt.md) · [Kontrolni nalazi](ground-truth.md)
+Recenzija je provedena 11. decembra 2026. u novom ChatGPT Temporary Chatu, bez prethodnog konteksta projekta. AI je dobio opis zahtjeva i originalni diff, a analiza je bila statička, bez pristupa ostatku repozitorija, vanjskih izvora i izvršavanja testova. Tačna oznaka modela i vrijeme generisanja odgovora nisu zabilježeni. Referentni defekti i kontrolni testovi pripremljeni su prije recenzije i nisu bili dio prompta. [Prompt s originalnim diffom](prompt.md) · [Kontrolni nalazi](ground-truth.md)
 
-Kopija dostavljenog ai-review-response.md je bajtno identična izvorniku, uključujući prefiks i formatiranje. Umjesto najavljene jedinstvene datoteke ai-review-screenshot.png u projektu je zatečeno šest snimaka za F1–F5 i zaključak. Svaki izvorni .webp je zapravo PNG. Kopije su dobile ekstenziju .png, uz identičan sadržaj. [Originalni odgovor](raw-response.txt) · [Šest snimaka](screenshots/) · [SHA-256](originals.sha256)
+Originalni odgovor sačuvan je bez izmjena, zajedno sa šest snimaka ekrana koji obuhvataju nalaze F1–F5 i zaključak recenzije. Integritet datoteka provjeren je pomoću SHA-256. Snimci su pohranjeni u izvornom PNG formatu. [Originalni odgovor](raw-response.txt) · [Šest snimaka](screenshots/) · [SHA-256](originals.sha256)
 
-## Pet manifestacija i dva uzroka
+## Rezultati recenzije
 
-Za svaku provjeru otvorena je nova narudžba i rezervisano je 20 monitora i 2 tastature. Nakon rezervacije početno raspoloživo stanje je MON=100 i KEY=5, kao u recenziji. U tabeli su navedeni ishod poziva i raspoloživi monitori. Svi redovi su pojedinačno provjereni na obje revizije.
+Svaki testni slučaj započinje novom narudžbom s 20 rezervisanih monitora i dvije rezervisane tastature. Početne dostupne količine iznose MON = 100 i KEY = 5. Tabela prikazuje ishod operacije i dostupnu količinu monitora prije i poslije ispravke.
 
 | Nalaz | Manifest u redoslijedu prijema | Original 442cb33 | Ispravka d74a11f | Veza s kontrolnim nalazom |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ R1 se javlja dok se pravi rječnik. Ponavljanje ključa uzrokuje gubitak jedinic
 
 ## Metrike recenzije
 
-Jedinica bodovanja je jedinstveni prijavljeni uzrok u odnosu na unaprijed zapisani skup {R1, R2}. Recenzent eksplicitno grupiše pet nalaza u ta dva uzroka. Svaki uzrok se broji samo jednom. Oba su tačno prepoznata (TP=2), nijedan referentni uzrok nije propušten (FN=0), a među prijavljenim uzrocima nema lažno pozitivnog (FP=0).
+Metrike su izračunate na nivou osnovnih defekata R1 i R2, a ne pojedinačnih scenarija F1–F5. Oba referentna defekta su prepoznata (TP = 2), bez propuštenih (FN = 0) ili lažno pozitivnih nalaza (FP = 0).
 
 | Metrika | Izračun | Rezultat |
 |---|---|---:|
@@ -32,7 +32,7 @@ Jedinica bodovanja je jedinstveni prijavljeni uzrok u odnosu na unaprijed zapisa
 | Recall | TP / (TP + FN) = 2 / 2 | 100% |
 | F1-score | 2TP / (2TP + FP + FN) = 4 / 4 | 1,00 |
 
-Na nivou scenarija potvrđeno je 5/5 tvrdnji F1–F5. Dodatna vrijednost recenzije je otkrivanje prikrivene nevažeće stavke u F5, druge putanje odbijanja u F4 te konkretnih primjera s različitim zapisima SKU-a. Ti primjeri ne povećavaju TP. Pitanja o konkurentnosti, padu pri upisu ili obliku neispravnih ulaznih podataka recenzent označava kao otvorena. Ona su izostavljena iz brojanja defekata. Rezultati opisuju jednu recenziju s dva poznata uzroka.
+Testiranjem je potvrđeno svih pet nalaza F1–F5. Dodatna vrijednost recenzije je otkrivanje prikrivene nevažeće stavke u F5, druge putanje odbijanja u F4 te konkretnih primjera s različitim zapisima SKU-a. Ti primjeri ne povećavaju TP. Konkurentno izvršavanje, kvarovi pri upisu i oblik neispravnih ulaznih podataka nisu potvrđeni defekti i nisu uključeni u metrike. Rezultati opisuju jednu recenziju s dva poznata uzroka.
 
 ## Testovi i rezervacije
 
@@ -45,7 +45,7 @@ Na nivou scenarija potvrđeno je 5/5 tvrdnji F1–F5. Dodatna vrijednost recenzi
 
 Na obje revizije bilo je 0 grešaka izvršavanja i 0 preskočenih testova. Pokrenute su iste tri grupe pod Pythonom 3.14.10 i pytestom 9.2.0. Svaki zapis sadrži izvršenu komandu, tačnu reviziju i izlazni kod. Putanje i naziv računara u objavljenim izvještajima su normalizovani. [Terminal i JUnit prije](runs/before/) · [Terminal i JUnit poslije](runs/after/)
 
-Svaki od 23 dodatna slučaja prvo provjerava rezervisane količine, fizičko stanje kao zbir raspoloživog i rezervisanog, cijelu postojeću narudžbu i evidenciju aktivnosti. Ove tvrdnje prošle su i na izvornoj i na popravljenoj verziji. U F1 početno fizičko stanje monitora bilo je 120. Original je prikazao 140, a ispravka 150 nakon stvarnog prijema od 30 jedinica. U oba mjerenja rezervisano je ostalo 20. Razlika je u knjiženju isporučenih jedinica. [Dodatni testovi](review_cases.py) · [Stanja po slučaju prije](runs/before/review.log) · [Stanja po slučaju poslije](runs/after/review.log)
+Svaki od 23 dodatna slučaja prvo provjerava rezervisane količine, fizičko stanje kao zbir raspoloživog i rezervisanog, cijelu postojeću narudžbu i evidenciju aktivnosti. Ove provjere bile su uspješne na obje revizije. U F1 početno fizičko stanje monitora bilo je 120. Original je prikazao 140, a ispravka 150 nakon stvarnog prijema od 30 jedinica. U oba mjerenja rezervisano je ostalo 20. Razlika je u knjiženju isporučenih jedinica. [Dodatni testovi](review_cases.py) · [Stanja po slučaju prije](runs/before/review.log) · [Stanja po slučaju poslije](runs/after/review.log)
 
 Provjereni su i nula, negativan broj, logičke vrijednosti, razlomljeni broj i tekst kao količina. Na originalu je položaj nevažećeg reda određivao može li biti prepisan ili može li prethodni red već biti proknjižen. Pet dodatnih slučajeva koji su prolazili i prije popravke jesu prazan manifest, različiti ispravni proizvodi, nepoznat prvi SKU i dvije varijante u kojima nevažeća količina ostaje posljednja za isti SKU.
 
@@ -53,6 +53,6 @@ Provjereni su i nula, negativan broj, logičke vrijednosti, razlomljeni broj i t
 
 Visoka ozbiljnost je opravdana za oba uzroka u kontekstu integriteta zaliha. F1 i F2 tiho umanjuju evidentirani prijem, F5 prihvata nevažeći dokument, a F3 i F4 prijavljuju odbijanje nakon promjene zalihe. Ponovno slanje posljednja dva manifesta nakon korekcije nosi rizik dvostrukog knjiženja već primljene stavke. Preporuku da se zatraži izmjena podržavaju konkretna pogrešna stanja; učestalost i finansijska šteta nisu mjereni.
 
-Dostavljeni primjer metode je u Markdown datoteci sabijen u jedan red. Python ga parsira kao funkciju čije tijelo sadrži samo dodjelu validated = []; ostatak pripada komentaru. Prije primjene vraćeni su prijelomi redova i uvlačenje prema opisana dva prolaza. Provjeren je isti redoslijed svih znakova osim razmaka i prijeloma. Tačan uzrok gubitka formatiranja nije utvrđen. [Provjera transkripcije](transcription.log) · [Stvarni diff ispravke](fix.diff)
+U sačuvanom Markdown odgovoru programski kod nalazi se u jednom redu, zbog čega Python nakon dodjele `validated = []` ostatak tretira kao komentar. Prije izvršavanja obnovljeni su prijelomi redova i indentacija prema predloženom algoritmu. Ostali znakovi ostali su nepromijenjeni, bez funkcionalnih korekcija. Uzrok gubitka formatiranja nije utvrđen. [Provjera transkripcije](transcription.log) · [Stvarni diff ispravke](fix.diff)
 
 Ispravka razrješava SKU i validira količinu svake izvorne stavke, pa tek nakon svih uspješnih provjera povećava raspoložive količine. Trošak liste raste linearno s brojem stavki. Valjanost je potvrđena za specificirane ulaze i provjerene greške validacije u jednom procesu. Atomarnost pri konkurentnim pozivima ili nepredviđenom kvaru tokom upisa nije eksperimentalno ispitana.
