@@ -63,3 +63,11 @@ def test_register_stock_at_threshold_flags_replenishment(store):
     assert entry.low
     store.receive("SSD", 1)
     assert not entry.low
+
+
+@pytest.mark.parametrize("count", [-1, 0, True, 1.5])
+def test_receive_invalid_quantity_preserves_balance(store, count):
+    with pytest.raises(ValueError, match="whole number"):
+        store.receive("MON", count)
+
+    assert store.stock("MON").available == 100

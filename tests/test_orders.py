@@ -92,3 +92,12 @@ def test_pending_mixed_priorities_orders_by_priority_then_creation(store):
     store.cancel(closed.id)
 
     assert store.pending() == [urgent, later, first]
+
+
+def test_reserve_available_plus_one_rejects_whole_order(store):
+    order = store.create_order({"MON": 101})
+
+    with pytest.raises(ValueError):
+        store.reserve(order.id)
+
+    assert order.status == OrderStatus.CREATED
