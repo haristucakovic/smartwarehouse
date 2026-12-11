@@ -34,3 +34,8 @@ summary {cursor: pointer; font-weight: 650}
 details[open] summary {margin-bottom: 16px}
 .status {white-space: nowrap; font-size: .82rem; background: #edf2f0; padding: 3px 7px; border-radius: 3px}
 .fields {display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(180px,1fr))}
+.actions {display: flex; flex-wrap: wrap; gap: 10px}
+.actions:not(:empty) {margin-bottom: 14px}
+.secondary {background: white; color: var(--accent)}
+.secondary:hover {background: #e9f2ef}
+li {padding: 3px 0}

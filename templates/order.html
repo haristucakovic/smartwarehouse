@@ -9,5 +9,21 @@
 <section><h2>Current warehouse stock</h2><table><thead><tr><th>SKU</th><th>Available</th><th>Reserved</th><th>Physical</th></tr></thead><tbody>
 {% for sku in order.items %}{% set s=store.stock(sku) %}<tr><td>{{ sku }}</td><td>{{ s.available }}</td><td>{{ s.reserved }}</td><td>{{ s.physical }}</td></tr>{% endfor %}
 </tbody></table></section>
+{% if order.active or order.status in ['Shipped','Partially cancelled','Partially returned'] %}
+<section><h2>Available actions</h2>
+<div class="actions">
+{% if order.status == 'Created' %}<form method="post" action="{{ order.id }}/reserve"><button>Reserve stock</button></form>{% endif %}
+{% if order.status in ['Reserved','Partially shipped'] %}<form method="post" action="{{ order.id }}/ship-all"><button>Ship all remaining</button></form>{% endif %}
+{% if order.active %}<form method="post" action="{{ order.id }}/cancel"><button class="secondary">Cancel open quantities</button></form>{% endif %}
+</div>
+{% if order.status != 'Created' %}
+{% set shipping = order.status in ['Reserved','Partially shipped'] %}
+<form method="post" action="{{ order.id }}/{{ 'ship' if shipping else 'return' }}">
+<div class="fields">{% for line in order.items.values() %}
+{% set maximum = line.reserved if shipping else line.shipped - line.returned %}
+{% if maximum %}<label>{{ line.sku }} · {{ 'ship' if shipping else 'return' }} units<input type="number" min="1" max="{{ maximum }}" name="qty:{{ line.sku }}"></label>{% endif %}
+{% endfor %}</div>
+<button>{{ 'Ship selected units' if shipping else 'Record return' }}</button></form>
+{% endif %}</section>{% endif %}
 <section><h2>Order history</h2><ol>{% for event in order.history %}<li>{{ event }}</li>{% endfor %}</ol></section>
 {% endblock %}

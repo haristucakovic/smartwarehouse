@@ -69,6 +69,25 @@ def create_app(store: Warehouse | None = None) -> Flask:
             abort(404)
         return render_template("order.html", order=order, store=warehouse)
 
+    @app.post("/orders/<int:order_id>/<action>")
+    def update_order(order_id, action):
+        warehouse = app.extensions["warehouse"]
+        if order_id not in warehouse.orders:
+            abort(404)
+        if action == "reserve":
+            warehouse.reserve(order_id)
+        elif action == "cancel":
+            warehouse.cancel(order_id)
+        elif action == "ship-all":
+            warehouse.ship(order_id)
+        elif action == "ship":
+            warehouse.ship(order_id, form_quantities())
+        elif action == "return":
+            warehouse.return_goods(order_id, form_quantities())
+        else:
+            abort(404)
+        return redirect(url_for("order_details", order_id=order_id), 303)
+
     return app
 
 
