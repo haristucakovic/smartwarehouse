@@ -1,0 +1,298 @@
+sve je ovo odgovorio:## **Code review:&#x20;**`Warehouse.receive_batch`
+
+**Recommendation: Request changes before merging.**
+
+The implementation violates two core requirements: every line of a valid manifest must be booked, and a rejected manifest must leave the warehouse unchanged. Dictionary construction silently discards duplicate SKU lines, while sequential calls to `receive()` allow partial inventory updates before validation of the entire manifest is complete.
+
+The existing test passes but does not exercise either of these failure modes.
+
+## **1. Supported functional defects**
+
+### **F1 — Duplicate SKUs cause delivered units to be lost**
+
+High severity
+
+**Problem:** The dictionary comprehension retains only the last quantity for each normalized SKU.
+
+```
+receipts = {sku.strip().upper(): count for sku, count in deliveries}
+```
+
+A manifest is a list of delivery lines, not a mapping of unique SKUs. Every valid line must contribute to available stock.
+
+**Example:**
+
+```
+store.receive_batch([("MON", 10), ("MON", 20)])
+```
+
+| Inventory     | Expected | Actual |
+| ------------- | -------- | ------ |
+| MON available | 130      | 120    |
+| KEY available | 5        | 5      |
+
+**Invariant violation:** For a valid manifest, the increase in available stock must equal the sum of all delivered units for that SKU.
+
+**User-visible consequences:** The supplier delivers 30 units, but the warehouse records only 20. This creates an inventory discrepancy and may cause unnecessary replenishment or rejection of otherwise fulfillable orders.
+
+**Correction:** Validate every line and accumulate quantities rather than overwriting them.
+
+### **F2 — Case-insensitive SKU collisions discard valid deliveries**
+
+High severity
+
+**Problem:** Normalizing SKUs before inserting them into the dictionary causes differently formatted representations of the same SKU to overwrite each other.
+
+This is another manifestation of F1, rather than an independent underlying defect, but it warrants explicit regression coverage because case-insensitivity is a contractual requirement.
+
+**Example:**
+
+```
+store.receive_batch([    ("mon", 10),    (" MON ", 5),    ("Mon", 2),])
+```
+
+| Inventory     | Expected | Actual |
+| ------------- | -------- | ------ |
+| MON available | 117      | 102    |
+
+**Invariant violation:** Equivalent SKU representations must identify the same inventory record without losing any delivery lines.
+
+**User-visible consequences:** Supplier manifests containing inconsistent capitalization or surrounding whitespace silently underreport deliveries.
+
+**Correction:** Continue using the existing SKU normalization behavior, but preserve and validate every line. Either aggregate validated quantities by normalized SKU or retain individual validated receipts.
+
+### **F3 — Unknown SKU causes a partially applied manifest**
+
+High severity
+
+**Problem:** The implementation modifies inventory before confirming that every SKU exists.
+
+```
+for sku, count in receipts.items():    self.receive(sku, count)
+```
+
+If a later call to `receive()` raises `ValueError`, previous inventory changes remain applied.
+
+**Example:** Assuming `UNKNOWN` is not a registered SKU:
+
+```
+store.receive_batch([    ("MON", 10),    ("UNKNOWN", 2),])
+```
+
+The call raises `ValueError`.
+
+| Inventory after rejection | Expected | Actual |
+| ------------------------- | -------- | ------ |
+| MON available             | 100      | 110    |
+| KEY available             | 5        | 5      |
+
+**Invariant violation:** A rejected manifest must leave the warehouse in exactly its original state.
+
+**User-visible consequences:** The operation reports failure even though stock has increased. If the supplier manifest is corrected and retried, previously applied deliveries may be counted twice.
+
+**Correction:** Resolve all SKUs using `self.stock()` before making any inventory changes.
+
+### **F4 — Invalid quantity causes a partially applied manifest**
+
+High severity
+
+**Problem:** Quantity validation occurs inside `receive()`, one receipt at a time. An invalid quantity on a later line does not undo previous successful receipts.
+
+**Example:**
+
+```
+store.receive_batch([    ("MON", 10),    ("KEY", 0),])
+```
+
+The quantity validator rejects zero, but MON has already been updated.
+
+| Inventory after rejection | Expected | Actual |
+| ------------------------- | -------- | ------ |
+| MON available             | 100      | 110    |
+| KEY available             | 5        | 5      |
+
+The same problem occurs with other prohibited quantities:
+
+```
+("KEY", -1)("KEY", 1.5)("KEY", True)("KEY", False)("KEY", "2")
+```
+
+**Invariant violation:** Quantity validation must succeed for the entire manifest before any delivery is booked.
+
+**User-visible consequences:** A malformed supplier manifest can corrupt inventory despite being rejected. Retrying the manifest can inflate stock.
+
+**Correction:** Call `quantity(count)` for every delivery during a validation phase that does not mutate inventory.
+
+F3 and F4 share the same underlying atomicity defect, but represent separate validation failure paths.
+
+### **F5 — Duplicate SKUs can conceal invalid quantities entirely**
+
+High severity
+
+**Problem:** Duplicate lines are discarded before quantity validation occurs. Consequently, an invalid quantity can disappear from the manifest without ever reaching `quantity()`.
+
+**Example:**
+
+```
+store.receive_batch([    ("MON", -5),    ("MON", 10),])
+```
+
+| Behaviour        | Expected | Actual   |
+| ---------------- | -------- | -------- |
+| Manifest outcome | Rejected | Accepted |
+| MON available    | 100      | 110      |
+
+This also affects normalized duplicates:
+
+```
+store.receive_batch([    ("mon", True),    (" MON ", 10),])
+```
+
+The invalid boolean is silently discarded.
+
+The behaviour is also order-dependent. Reversing those lines causes the surviving invalid quantity to be rejected.
+
+**Invariant violation:** Every individual manifest quantity must be a positive integer excluding booleans. A valid quantity on another line cannot cancel or conceal an invalid one.
+
+**User-visible consequences:** Invalid supplier manifests are accepted, data quality problems remain undetected, and inventory changes occur for transactions that should have been rejected.
+
+**Correction:** Validate each original quantity before any aggregation or deduplication. Validating only the final aggregate is insufficient because invalid individual quantities could still be concealed.
+
+## **2. Inventory invariant assessment**
+
+| Invariant                                | Status                | Reason                                                            |
+| ---------------------------------------- | --------------------- | ----------------------------------------------------------------- |
+| Every valid delivery line is booked      | Violated              | Duplicate lines are overwritten.                                  |
+| Rejected manifests leave stock unchanged | Violated              | Earlier receipts remain applied after a later failure.            |
+| Every quantity is individually validated | Violated              | Overwritten quantities bypass validation.                         |
+| Case-insensitive SKU lookup              | Preserved             | Normalization is correct, but collisions are handled incorrectly. |
+| Reserved units remain unchanged          | Preserved             | The shown implementation only increments available units.         |
+| Physical = available + reserved          | Not directly violated | No independent physical counter is shown.                         |
+| Empty manifest is a no-op                | Preserved             | Both the dictionary and iteration are empty.                      |
+
+### **Physical inventory implications**
+
+Even if the arithmetic identity `physical = available + reserved` continues to hold internally, the recorded physical stock can diverge from the actual delivered inventory.
+
+For example, assume MON has 100 available units and 20 reserved units.
+
+### **Manifest: MON +10, MON +20**
+
+Initial physical stock
+
+**120 units**
+
+**Expected inventory**
+
+**150 units**
+
+130
+
+20
+
+**Actual recorded inventory**
+
+**140 units**
+
+120
+
+20
+
+10
+
+Available
+
+Reserved
+
+Unrecorded
+
+Reserved units remain correct, but 10 delivered units are missing from the inventory records. It would therefore be inaccurate to claim that the implementation directly modifies reservations or necessarily breaks the arithmetic identity.
+
+## **3. Recommended implementation**
+
+Use a two-phase approach: validate the entire manifest first, then apply the validated deliveries.
+
+```
+def receive_batch(self, deliveries: list[tuple[str, int]]) -> None:    validated = []    # Phase 1: Resolve and validate without changing inventory.    for sku, count in deliveries:        stock = self.stock(sku)        units = quantity(count)        validated.append((stock, units))    # Phase 2: Apply all validated deliveries.    for stock, units in validated:        stock.available += units
+```
+
+This approach is preferable because it:
+
+- Preserves every delivery line, including duplicate SKUs.
+- Reuses the existing SKU normalization and lookup logic.
+- Reuses the existing quantity validator, including boolean rejection.
+- Performs all specified validation before changing inventory.
+- Leaves reserved units untouched.
+- Naturally supports empty manifests.
+
+The algorithm takes O(n) time and O(n) auxiliary space for a manifest containing n lines.
+
+Under the supplied warehouse model, this satisfies the stated requirements. It does not independently guarantee transactional behaviour against concurrent operations or unexpected failures during the mutation phase; those would require additional guarantees if applicable.
+
+## **4. Required regression tests**
+
+The existing test covers only a successful manifest with distinct, uppercase SKUs and valid quantities. It should be retained, but the following cases should also be tested.
+
+Each row assumes a fresh fixture with MON at 100 and KEY at 5.
+
+| Manifest                                | Expected outcome | Final MON / KEY |
+| --------------------------------------- | ---------------- | --------------- |
+| `[("MON", 10), ("KEY", 2)]`             | Accept           | 110 / 7         |
+| `[("MON", 10), ("MON", 20)]`            | Accept           | 130 / 5         |
+| `[("mon", 10), (" MON ", 2)]`           | Accept           | 112 / 5         |
+| `[("MON", 10), ("KEY", 2), ("MON", 3)]` | Accept           | 113 / 7         |
+| `[("MON", 10), ("UNKNOWN", 2)]`         | Reject           | 100 / 5         |
+| `[("UNKNOWN", 2), ("MON", 10)]`         | Reject           | 100 / 5         |
+| `[("MON", 10), ("KEY", 0)]`             | Reject           | 100 / 5         |
+| `[("MON", 10), ("KEY", -1)]`            | Reject           | 100 / 5         |
+| `[("MON", 10), ("KEY", True)]`          | Reject           | 100 / 5         |
+| `[("MON", 10), ("KEY", False)]`         | Reject           | 100 / 5         |
+| `[("MON", 10), ("KEY", 1.5)]`           | Reject           | 100 / 5         |
+| `[("MON", -1), ("MON", 10)]`            | Reject           | 100 / 5         |
+| `[("mon", True), (" MON ", 10)]`        | Reject           | 100 / 5         |
+| `[("MON", 10), ("MON", -1)]`            | Reject           | 100 / 5         |
+| `[]`                                    | Accept, no-op    | 100 / 5         |
+
+### **Example regression tests**
+
+```
+import pytestdef test_receive_batch_preserves_duplicate_lines(store):    store.receive_batch([        ("MON", 10),        ("MON", 20),    ])    assert store.stock("MON").available == 130    assert store.stock("KEY").available == 5def test_receive_batch_normalized_duplicates(store):    store.receive_batch([        ("mon", 10),        (" MON ", 2),    ])    assert store.stock("MON").available == 112    assert store.stock("KEY").available == 5def test_receive_batch_unknown_sku_is_atomic(store):    with pytest.raises(ValueError):        store.receive_batch([            ("MON", 10),            ("UNKNOWN", 2),        ])    assert store.stock("MON").available == 100    assert store.stock("KEY").available == 5
+```
+
+Assuming `quantity()` rejects invalid values with `ValueError`, the quantity tests could be written as follows:
+
+```
+@pytest.mark.parametrize(    "invalid", [0, -1, True, False, 1.5, "2"])def test_receive_batch_invalid_quantity_is_atomic(    store, invalid):    with pytest.raises(ValueError):        store.receive_batch([            ("MON", 10),            ("KEY", invalid),        ])    assert store.stock("MON").available == 100    assert store.stock("KEY").available == 5@pytest.mark.parametrize(    "invalid", [0, -1, True, False, 1.5, "2"])def test_receive_batch_cannot_hide_invalid_line(    store, invalid):    with pytest.raises(ValueError):        store.receive_batch([            ("mon", invalid),            (" MON ", 10),        ])    assert store.stock("MON").available == 100    assert store.stock("KEY").available == 5def test_receive_batch_empty_manifest(store):    store.receive_batch([])    assert store.stock("MON").available == 100
+```
+
+Additional tests should establish nonzero reservations using the existing order API, then verify that successful receipts increase available and physical units by the delivered quantity, while rejected receipts preserve available units, reserved units, physical units and existing orders.
+
+The order setup API is not sufficiently described to provide an executable reservation test without inventing implementation details.
+
+## **5. Open questions — not confirmed defects**
+
+| Question                                                                          | Why it matters                                                                       |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Can warehouse operations execute concurrently?                                    | Validation followed by mutation may require locking or transaction isolation.        |
+| Can inventory assignment itself fail?                                             | Unexpected commit-phase failures could require rollback or transactional storage.    |
+| Is a particular exception type required for invalid quantities?                   | Only the unknown-SKU exception type is explicitly specified.                         |
+| Must malformed line structures or non-string SKUs produce a particular exception? | Python type annotations do not enforce runtime input types.                          |
+| Is physical stock computed or independently stored?                               | An independent counter could require additional invariant checks, but none is shown. |
+| Can inventory records be removed or replaced during receipt processing?           | Prevalidated mutable record references may become stale in such an environment.      |
+
+These questions are not grounds for asserting additional bugs without more implementation details or contractual requirements.
+
+## **6. Final severity and merge assessment**
+
+There are **five supported findings arising from two primary implementation defects**:
+
+| Root defect                                     | Findings   | Severity             |
+| ----------------------------------------------- | ---------- | -------------------- |
+| Lossy dictionary construction before validation | F1, F2, F5 | High — merge blocker |
+| Inventory mutation before complete validation   | F3, F4     | High — merge blocker |
+
+Both can cause silent or persistent inventory discrepancies during normal warehouse operations. No concurrency, unusual runtime condition, or undocumented behaviour is needed to reproduce them.
+
+**Review limitations:** This is a static review based exclusively on the supplied prompt. No external sources were used, no additional repository code was inspected, and no tests were executed. The examples and predicted results follow from the supplied implementation and contract. High severity is assigned based on inventory integrity and transaction correctness, rather than an organization-specific severity scale.
+
+**Merge decision: Request changes.** Replace the lossy dictionary construction with per-line validation, defer inventory updates until the complete manifest has been validated, and add regression coverage for duplicate SKUs, normalized duplicates, invalid quantities, unknown SKUs, rejection atomicity and reservation preservation.

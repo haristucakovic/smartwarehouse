@@ -1,0 +1,33 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_manifest_repeated_product_books_every_line ________________
+
+    def test_manifest_repeated_product_books_every_line():
+        store = stockroom()
+        store.receive_batch([("MON", 3), ("mon", 4)])
+    
+>       assert store.stock("MON").available == 107
+E       AssertionError: assert 104 == 107
+E        +  where 104 = Inventory(product=Product(sku='MON', name='Monitor', category='Displays', threshold=None), available=104, reserved=0).available
+E        +    where Inventory(product=Product(sku='MON', name='Monitor', category='Displays', threshold=None), available=104, reserved=0) = stock('MON')
+E        +      where stock = <warehouse.service.Warehouse object at 0x7f454f866f90>.stock
+
+../../experiments/ai-review/acceptance.py:17: AssertionError
+____________ test_manifest_invalid_later_product_rolls_back_receipt ____________
+
+    def test_manifest_invalid_later_product_rolls_back_receipt():
+        store = stockroom()
+        with pytest.raises(ValueError):
+            store.receive_batch([("MON", 3), ("UNKNOWN", 4)])
+    
+>       assert store.stock("MON").available == 100
+E       AssertionError: assert 103 == 100
+E        +  where 103 = Inventory(product=Product(sku='MON', name='Monitor', category='Displays', threshold=None), available=103, reserved=0).available
+E        +    where Inventory(product=Product(sku='MON', name='Monitor', category='Displays', threshold=None), available=103, reserved=0) = stock('MON')
+E        +      where stock = <warehouse.service.Warehouse object at 0x7f454f8b1a90>.stock
+
+../../experiments/ai-review/acceptance.py:25: AssertionError
+=========================== short test summary info ============================
+FAILED ::test_manifest_repeated_product_books_every_line - AssertionError: as...
+FAILED ::test_manifest_invalid_later_product_rolls_back_receipt - AssertionEr...
+2 failed in 0.02s

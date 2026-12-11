@@ -1,0 +1,32 @@
+diff --git a/tests/test_receipt_packs.py b/tests/test_receipt_packs.py
+new file mode 100644
+index 0000000..5df4e7b
+--- /dev/null
++++ b/tests/test_receipt_packs.py
+@@ -0,0 +1,10 @@
++import pytest
++
++
++def test_receive_packed_goods_books_units_and_rejects_empty_pack(store):
++    store.receive("KEY", 2, pack_size=12)
++
++    with pytest.raises(ValueError):
++        store.receive("KEY", 2, pack_size=0)
++
++    assert store.stock("KEY").available == 29
+diff --git a/warehouse/service.py b/warehouse/service.py
+index 23f459c..180163f 100644
+--- a/warehouse/service.py
++++ b/warehouse/service.py
+@@ -23,9 +23,9 @@ class Warehouse:
+             raise ValueError(f"Unknown SKU: {sku}.")
+         return self.inventory[key]
+ 
+-    def receive(self, sku: str, count: int) -> None:
++    def receive(self, sku: str, count: int, pack_size: int = 1) -> None:
+         stock = self.stock(sku)
+-        stock.available += quantity(count)
++        stock.available += quantity(count) * quantity(pack_size)
+ 
+     def create_order(
+         self, quantities: dict[str, int], priority: OrderPriority = OrderPriority.NORMAL

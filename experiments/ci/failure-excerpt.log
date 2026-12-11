@@ -1,0 +1,5 @@
+Warehouse tests	Run tests with line and branch coverage	2026-12-11T16:01:01.8348038Z >               raise ValueError(f"Insufficient available stock for {line.sku}.")
+Warehouse tests	Run tests with line and branch coverage	2026-12-11T16:01:01.8348740Z E               ValueError: Insufficient available stock for MON.
+Warehouse tests	Run tests with line and branch coverage	2026-12-11T16:01:01.8358518Z FAILED tests/test_orders.py::test_reserve_order_within_available_transfers_quantity[100] - ValueError: Insufficient available stock for MON.
+Warehouse tests	Run tests with line and branch coverage	2026-12-11T16:01:01.8359503Z 1 failed, 38 passed in 0.30s
+Warehouse tests	Run tests with line and branch coverage	2026-12-11T16:01:01.8944067Z ##[error]Process completed with exit code 1.

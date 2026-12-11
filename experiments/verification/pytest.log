@@ -1,0 +1,18 @@
+.......................................                                  [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.10-final-0 _______________
+
+Name                     Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------------
+app.py                      84     13     16      5    82%   22->exit, 40-44, 49, 53-55, 69, 76, 80, 88
+warehouse/__init__.py        0      0      0      0   100%
+warehouse/demo_data.py      13      0      2      0   100%
+warehouse/inventory.py      16      0      2      0   100%
+warehouse/models.py         13      1      6      1    89%   14
+warehouse/orders.py         31      0      0      0   100%
+warehouse/service.py       107      6     44      6    92%   34, 39, 49, 68, 103, 105
+--------------------------------------------------------------------
+TOTAL                      264     20     70     12    90%
+Coverage XML written to file experiments/verification/line-branch.xml
+Coverage JSON written to file experiments/verification/coverage-branches.json
+39 passed in 0.20s
