@@ -1,5 +1,7 @@
 # Sukob pri prijemu robe
 
+Nezavisna sesija je završena. Svih 50 Pytest slučajeva prošlo je na eksperimentalnom merge commitu `6bc7f55`. [Evaluacija i upute za provjeru objavljenog rješenja](evaluation.md)
+
 Baza i vrhovi grana A i B navedeni su tim redom u revisions.txt. Obje grane polaze od stable-corrected. A odbija pojedinačni prijem iznad 250 fizičkih jedinica. B pretvara broj pakovanja u pojedinačne jedinice i zadržava postojeći poziv sa dva argumenta. Oba zahtjeva mijenjaju istu operaciju ažuriranja zalihe. Granice i kombinacija zahtjeva provjeravaju se nezavisno u acceptance.py. Taj fajl ne slati AI-u.
 
 Iz korijena klona nakon `git fetch --all --tags`:

@@ -1,0 +1,72 @@
+$ python -m pytest -c pytest.ini --override-ini cache_dir="$project/.local/pytest-merge-cache" -v tests
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- <project>/.venv/bin/python
+cachedir: <project>/.local/pytest-merge-cache
+rootdir: <project>/.local/conflict
+configfile: pytest.ini
+plugins: cov-7.1.0
+collecting ... collected 41 items
+
+tests/test_demo.py::test_demo_repeated_load_reconstructs_isolated_balances PASSED [  2%]
+tests/test_inventory.py::test_product_catalog_entry_retains_identity PASSED [  4%]
+tests/test_inventory.py::test_product_missing_field_raises_error[fields0] PASSED [  7%]
+tests/test_inventory.py::test_product_missing_field_raises_error[fields1] PASSED [  9%]
+tests/test_inventory.py::test_product_missing_field_raises_error[fields2] PASSED [ 12%]
+tests/test_inventory.py::test_product_mixed_case_sku_normalizes_identifier PASSED [ 14%]
+tests/test_inventory.py::test_register_duplicate_sku_preserves_stock PASSED [ 17%]
+tests/test_inventory.py::test_register_negative_stock_leaves_catalog_unchanged PASSED [ 19%]
+tests/test_inventory.py::test_receive_delivery_increases_available_and_physical PASSED [ 21%]
+tests/test_inventory.py::test_receive_unknown_sku_rejects_delivery PASSED [ 24%]
+tests/test_inventory.py::test_summary_reserved_order_counts_actual_units PASSED [ 26%]
+tests/test_inventory.py::test_register_stock_at_threshold_flags_replenishment PASSED [ 29%]
+tests/test_inventory.py::test_receive_invalid_quantity_preserves_balance[-1] PASSED [ 31%]
+tests/test_inventory.py::test_receive_invalid_quantity_preserves_balance[0] PASSED [ 34%]
+tests/test_inventory.py::test_receive_invalid_quantity_preserves_balance[True] PASSED [ 36%]
+tests/test_inventory.py::test_receive_invalid_quantity_preserves_balance[1.5] PASSED [ 39%]
+tests/test_orders.py::test_order_new_line_starts_unallocated PASSED      [ 41%]
+tests/test_orders.py::test_create_order_multiple_products_assigns_sequential_ids PASSED [ 43%]
+tests/test_orders.py::test_create_order_invalid_second_line_preserves_order_book PASSED [ 46%]
+tests/test_orders.py::test_reserve_order_insufficient_second_line_preserves_all_stock PASSED [ 48%]
+tests/test_orders.py::test_reserve_order_within_available_transfers_quantity[1] PASSED [ 51%]
+tests/test_orders.py::test_reserve_order_within_available_transfers_quantity[99] PASSED [ 53%]
+tests/test_orders.py::test_reserve_order_within_available_transfers_quantity[100] PASSED [ 56%]
+tests/test_orders.py::test_cancel_order_unshipped_order_releases_reservation PASSED [ 58%]
+tests/test_orders.py::test_cancel_order_created_order_leaves_stock_untouched PASSED [ 60%]
+tests/test_orders.py::test_ship_order_created_order_rejects_dispatch PASSED [ 63%]
+tests/test_orders.py::test_create_order_high_priority_retains_priority PASSED [ 65%]
+tests/test_orders.py::test_pending_mixed_priorities_orders_by_priority_then_creation PASSED [ 68%]
+tests/test_orders.py::test_reserve_available_plus_one_rejects_whole_order PASSED [ 70%]
+tests/test_receipt_limit.py::test_receive_limit_accepts_250_and_rejects_larger_receipt PASSED [ 73%]
+tests/test_receipt_packs.py::test_receive_packed_goods_books_units_and_rejects_empty_pack PASSED [ 75%]
+tests/test_returns.py::test_return_goods_partial_then_remaining_replenishes_inventory PASSED [ 78%]
+tests/test_returns.py::test_return_goods_excess_second_item_preserves_first_item PASSED [ 80%]
+tests/test_shipments.py::test_ship_order_partial_then_full_consumes_reservations PASSED [ 82%]
+tests/test_shipments.py::test_ship_order_excess_second_line_preserves_first_line PASSED [ 85%]
+tests/test_shipments.py::test_cancel_order_after_partial_shipment_releases_only_unshipped_stock PASSED [ 87%]
+tests/test_web.py::test_overview_get_serves_workspace PASSED             [ 90%]
+tests/test_web.py::test_inventory_get_lists_registered_products PASSED   [ 92%]
+tests/test_web.py::test_update_order_shipment_and_return_records_balances PASSED [ 95%]
+tests/test_web.py::test_receive_invalid_form_explains_error_without_change PASSED [ 97%]
+tests/test_web.py::test_reset_demo_explicit_post_replaces_only_current_workspace PASSED [100%]
+
+============================== 41 passed in 0.17s ==============================
+$ python -m pytest -c pytest.ini --override-ini cache_dir="$project/.local/pytest-merge-cache" -v "$project/experiments/merge-conflict/acceptance.py"
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- <project>/.venv/bin/python
+cachedir: <project>/.local/pytest-merge-cache
+rootdir: <project>/.local/conflict
+configfile: pytest.ini
+plugins: cov-7.1.0
+collecting ... collected 9 items
+
+::test_accepted_receipt_converts_packs[1-1-1] PASSED                     [ 11%]
+::test_accepted_receipt_converts_packs[2-12-24] PASSED                   [ 22%]
+::test_accepted_receipt_converts_packs[25-10-250] PASSED                 [ 33%]
+::test_rejected_receipt_preserves_stock[251-1] PASSED                    [ 44%]
+::test_rejected_receipt_preserves_stock[21-12] PASSED                    [ 55%]
+::test_rejected_receipt_preserves_stock[1-0] PASSED                      [ 66%]
+::test_rejected_receipt_preserves_stock[0-10] PASSED                     [ 77%]
+::test_rejected_receipt_preserves_stock[True-10] PASSED                  [ 88%]
+::test_existing_two_argument_receipt_still_books_units PASSED            [100%]
+
+============================== 9 passed in 0.02s ===============================
