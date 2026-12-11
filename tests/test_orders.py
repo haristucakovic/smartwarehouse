@@ -56,3 +56,23 @@ def test_cancel_order_unshipped_order_releases_reservation(store):
     assert order.status == OrderStatus.CANCELLED
     assert order.items["MON"].cancelled == 10
     assert (store.stock("MON").available, store.stock("MON").reserved) == (100, 0)
+
+
+def test_cancel_order_created_order_leaves_stock_untouched(store):
+    order = store.create_order({"MON": 10})
+
+    store.cancel(order.id)
+
+    assert store.stock("MON").physical == 100
+    assert order.items["MON"].cancelled == 10
+    with pytest.raises(ValueError):
+        store.cancel(order.id)
+
+
+def test_ship_order_created_order_rejects_dispatch(store):
+    order = store.create_order({"MON": 1})
+
+    with pytest.raises(ValueError, match="Reserve"):
+        store.ship(order.id)
+
+    assert order.status == OrderStatus.CREATED
