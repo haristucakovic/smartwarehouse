@@ -11,6 +11,7 @@
     <a class="brand" href="/"><span class="monogram">SW</span><strong>Smart Warehouse</strong></a>
     <nav aria-label="Workspace">
       <a href="/" {% if request.endpoint == 'overview' %}aria-current="page"{% endif %}>Overview</a>
+      <a href="/inventory" {% if request.endpoint == 'inventory' %}aria-current="page"{% endif %}>Products &amp; inventory</a>
       {% block nav_links %}{% endblock %}
     </nav>
     <div class="rail-foot">{% block tools %}{% endblock %}</div>

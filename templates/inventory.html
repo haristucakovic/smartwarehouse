@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Products &amp; inventory{% endblock %}
+{% block content %}
+<section><h2>Stock register</h2>
+<table><thead><tr>{% for label in ['SKU', 'Product', 'Category', 'Available', 'Reserved', 'Physical', 'Status'] %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>
+{% for s in stocks %}
+<tr><td><code>{{ s.product.sku }}</code></td><td>{{ s.product.name }}</td><td>{{ s.product.category }}</td>
+<td>{{ s.available }}</td><td>{{ s.reserved }}</td><td>{{ s.physical }}</td><td><span class="status">{{ 'Out of stock' if s.available == 0 else 'Low stock' if s.low else 'In stock' }}</span></td></tr>
+{% else %}<tr><td colspan="7">No registered products.</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}

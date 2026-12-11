@@ -26,4 +26,8 @@ def create_app(store: Warehouse | None = None) -> Flask:
         warehouse = app.extensions["warehouse"]
         return render_template("overview.html", store=warehouse, totals=warehouse.summary())
 
+    @app.get("/inventory")
+    def inventory():
+        return render_template("inventory.html", stocks=app.extensions["warehouse"].inventory.values())
+
     return app
