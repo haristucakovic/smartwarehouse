@@ -1,0 +1,32 @@
+diff --git a/tests/test_receipt_limit.py b/tests/test_receipt_limit.py
+new file mode 100644
+index 0000000..58d5ae5
+--- /dev/null
++++ b/tests/test_receipt_limit.py
+@@ -0,0 +1,10 @@
++import pytest
++
++
++def test_receive_limit_accepts_250_and_rejects_larger_receipt(store):
++    store.receive("MON", 250)
++
++    with pytest.raises(ValueError, match="250"):
++        store.receive("MON", 251)
++
++    assert store.stock("MON").available == 350
+diff --git a/warehouse/service.py b/warehouse/service.py
+index 23f459c..9cce01d 100644
+--- a/warehouse/service.py
++++ b/warehouse/service.py
+@@ -25,7 +25,10 @@ class Warehouse:
+ 
+     def receive(self, sku: str, count: int) -> None:
+         stock = self.stock(sku)
+-        stock.available += quantity(count)
++        units = quantity(count)
++        if units > 250:
++            raise ValueError("Receive at most 250 units per receipt.")
++        stock.available += units
+ 
+     def create_order(
+         self, quantities: dict[str, int], priority: OrderPriority = OrderPriority.NORMAL
