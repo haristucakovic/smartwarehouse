@@ -82,8 +82,9 @@ class Warehouse:
             raise ValueError("This order has no open quantities to cancel.")
         for line in order.items.values():
             stock = self.stock(line.sku)
-            stock.available += line.reserved
-            stock.reserved -= line.reserved
+            if line.reserved:
+                stock.reserved -= line.reserved
+                stock.available += line.ordered
             line.cancelled = line.ordered - line.shipped
             line.reserved = 0
         partial = any(line.shipped for line in order.items.values())
