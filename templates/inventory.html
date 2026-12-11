@@ -8,4 +8,16 @@
 <td>{{ s.available }}</td><td>{{ s.reserved }}</td><td>{{ s.physical }}</td><td><span class="status">{{ 'Out of stock' if s.available == 0 else 'Low stock' if s.low else 'In stock' }}</span></td></tr>
 {% else %}<tr><td colspan="7">No registered products.</td></tr>{% endfor %}
 </tbody></table></section>
+<div class="columns">
+<section><h2>Receive stock</h2>
+{% if stocks %}<form method="post" action="/inventory/receive">
+<label>Product<select name="sku">{% for s in stocks %}<option value="{{ s.product.sku }}">{{ s.product.sku }} · {{ s.product.name }}</option>{% endfor %}</select></label>
+<label>Incoming units<input type="number" name="count" min="1" required></label><button>Receive stock</button></form>
+{% else %}<p>Register a product to receive stock.</p>{% endif %}</section>
+<section><details><summary>Register product</summary><form method="post" action="/inventory/products">
+{% for key, label in [('sku', 'SKU'), ('name', 'Product name'), ('category', 'Category')] %}
+<label>{{ label }}<input name="{{ key }}" required></label>{% endfor %}
+<label>Opening stock<input type="number" name="initial" min="0" value="0" required></label>
+<label>Low-stock threshold (optional)<input type="number" name="threshold" min="0"></label>
+<button>Register product</button></form></details></section></div>
 {% endblock %}

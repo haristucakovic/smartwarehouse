@@ -23,3 +23,13 @@ td {font-size: .91rem}
 .metrics {display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); border: 1px solid var(--line); background: white; margin-bottom: 20px}
 .metrics div {padding: 16px 20px; border-right: 1px solid var(--line)}
 .metrics strong {display: block; font-size: 1.8rem; font-variant-numeric: tabular-nums}
+.columns {display: grid; align-items: start; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 18px}
+form {display: grid; gap: 12px; align-items: end}
+label {display: grid; gap: 4px; font-size: .86rem; font-weight: 550}
+input, select, button {font: inherit; border-radius: 4px; padding: 7px 10px}
+input, select {min-width: 0; border: 1px solid #acb9ba; background: white}
+button {justify-self: start; border: 1px solid var(--accent); color: white; background: var(--accent); cursor: pointer}
+button:hover {background: #125348}
+summary {cursor: pointer; font-weight: 650}
+details[open] summary {margin-bottom: 16px}
+.status {white-space: nowrap; font-size: .82rem; background: #edf2f0; padding: 3px 7px; border-radius: 3px}

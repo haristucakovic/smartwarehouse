@@ -1,8 +1,9 @@
 from threading import RLock
 
-from flask import Flask, g, render_template
+from flask import Flask, g, redirect, render_template, request, url_for
 
 from warehouse.demo_data import demo_warehouse
+from warehouse.models import Product
 from warehouse.service import Warehouse
 
 
@@ -30,4 +31,28 @@ def create_app(store: Warehouse | None = None) -> Flask:
     def inventory():
         return render_template("inventory.html", stocks=app.extensions["warehouse"].inventory.values())
 
+    @app.errorhandler(ValueError)
+    def invalid_operation(error):
+        return render_template("error.html", message=str(error)), 400
+
+    @app.post("/inventory/products")
+    def add_product():
+        form = request.form
+        threshold = integer(form["threshold"]) if form.get("threshold") else None
+        product = Product(form["sku"], form["name"], form["category"], threshold)
+        app.extensions["warehouse"].register(product, integer(form["initial"]))
+        return redirect(url_for("inventory"), 303)
+
+    @app.post("/inventory/receive")
+    def receive():
+        app.extensions["warehouse"].receive(request.form["sku"], integer(request.form["count"]))
+        return redirect(url_for("inventory"), 303)
+
     return app
+
+
+def integer(value: str) -> int:
+    try:
+        return int(value)
+    except ValueError:
+        raise ValueError("Enter a whole number for the quantity.") from None
