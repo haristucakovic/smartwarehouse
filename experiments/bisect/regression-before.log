@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_cancel_order_after_partial_shipment_releases_only_unshipped_stock ____
+
+store = <warehouse.service.Warehouse object at 0x7fcf886cf8c0>
+
+    def test_cancel_order_after_partial_shipment_releases_only_unshipped_stock(store):
+        order = store.create_order({"MON": 30})
+        store.reserve(order.id)
+        store.ship(order.id, {"MON": 20})
+    
+        store.cancel(order.id)
+    
+        stock = store.stock("MON")
+        line = order.items["MON"]
+>       assert (stock.available, stock.reserved, stock.physical) == (80, 0, 80)
+E       assert (100, 0, 100) == (80, 0, 80)
+E         
+E         At index 0 diff: 100 != 80
+E         Use -v to get more diff
+
+tests/test_shipments.py:41: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_shipments.py::test_cancel_order_after_partial_shipment_releases_only_unshipped_stock
+1 failed, 2 deselected in 0.01s
