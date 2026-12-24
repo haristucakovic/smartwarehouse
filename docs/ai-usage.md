@@ -1,7 +1,9 @@
 # Upotreba AI-a
 
-Implementacija, inkrementalni commitovi, testovi, pomoćni programi i prvi nacrt ovih materijala nastali su uz Codex tokom razgovora o projektu. Izvorni korisnički zadatak nalazi se u implementation-prompt.md. Lokalni Git koristi već podešeni identitet. Autorstvo pojedinačnih commitova ne raspoređuje rad među studentima.
+## Razvoj projekta
 
-Regresija je namjerno unesena u 13. commitu radi ispitivanja i naknadno ispravljena. Posebni defekti na grani experiment/ai-review služe provjeri recenzenta. Testovi za prihvatanje i kontrolni odgovori odvojeni su od ulaza u nezavisne AI eksperimente. U svaki se šalje samo pripadajući prompt.md, bez historije implementacijskog razgovora.
+Codex je korišten pri implementaciji, pripremi inkrementalnih commitova, pisanju automatizovanih testova i pomoćnih skripti te izradi prvog nacrta dokumentacije i specifikacija testnih slučajeva. Izvorni projektni zadatak sačuvan je kao dio istraživačke evidencije. Git identitet označava autorstvo commita. Doprinosi pojedinih članova i nezavisne studentske provjere evidentiraju se prema stvarno obavljenom radu. [Projektni zadatak](implementation-prompt.md) · [Radni list za provjeru testova](test-design.md) · [Evidencija doprinosa](demonstration-guide.md#materijali-za-predaju)
 
-U izvještaju razlikovati izmjerene izlaze alata, namjerno pripremljene uslove, mišljenje nezavisnog recenzenta i naknadnu studentsku provjeru. Uspješan primjer rješavanja konflikta ili otkrivanja greške dovoljan je za opis tog primjera. Za poređenje pouzdanosti modela kroz različite zadatke potrebni su dodatni nezavisni primjeri.
+## Nezavisne eksperimentalne sesije
+
+Za rješavanje Git konflikta i recenziju koda korištene su zasebne sesije u ChatGPT Temporary Chatu. U svaku sesiju dostavljen je pripadajući prompt bez prethodnog konteksta projekta. Kontrolni nalazi i prihvatni testovi bili su odvojeni od ulaza u sesije. Originalni odgovori, snimci i provjere izvedene nakon primjene prijedloga pohranjeni su uz evaluacije. [Rješavanje konflikta](../experiments/merge-conflict/evaluation.md) · [Recenzija koda](../experiments/ai-review/evaluation.md)

@@ -1,8 +1,8 @@
-# Nezavisni Code Review
+# Nezavisna AI recenzija koda
 
-Eksperiment poredi originalni prijem po manifestu na grani experiment/ai-review sa ispravkom na grani experiment/ai-review-fix. Tačan ulaz za Temporary Chat je prompt.md, a ranije zapisani referentni nalazi i testovi su ground-truth.md i acceptance.py. [Evaluacija s rezultatima i originalnim odgovorom](evaluation.md)
+Eksperiment poredi grupni prijem po manifestu na grani `experiment/ai-review` s ispravkom na grani `experiment/ai-review-fix`. Referentni nalazi i kontrolni testovi zabilježeni su prije nezavisne recenzije. [Prompt](prompt.md) · [Referentni nalazi](ground-truth.md) · [Kontrolni testovi](acceptance.py) [Evaluacija s rezultatima i originalnim odgovorom](evaluation.md)
 
-Za ponavljanje iz korijena dokumentacijske grane, uz pripremljeno virtualno okruženje:
+Komande se izvršavaju iz korijena klona na dokumentacijskoj grani, uz pripremljeno virtualno okruženje.
 
 ```sh
 git fetch --all
@@ -13,4 +13,4 @@ git worktree add --detach ../warehouse-review-after d74a11f6a6868b9e1034bd48dfd7
 (cd experiments/ai-review && sha256sum -c originals.sha256)
 ```
 
-Skripta zahtijeva novo odredište za svako mjerenje. Za svaku grupu pohranjuje terminalski izlaz sa stvarnim izlaznim kodom i JUnit XML. Očekivani padovi testova na originalnoj reviziji ulaze u izvještaj. Greške infrastrukture prekidaju mjerenje.
+Za svako mjerenje koristi se novo izlazno odredište. Skripta za svaku grupu pohranjuje terminalski zapis s izlaznim kodom i JUnit izvještaj. Očekivani padovi testova na originalnoj reviziji ulaze u izvještaj. Greške infrastrukture prekidaju mjerenje.

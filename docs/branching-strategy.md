@@ -1,18 +1,22 @@
-# Glavna grana i zaštita
+# Strategija grananja i zaštita glavne grane
 
-Početna historija na main je linearna zbog kontrolisanog eksperimenta. Nakon popravke rad prelazi na kratke grane i male PR-ove. Funkcionalna grana nastaje od posljednjeg main, lokalno izvršava testove i brzo se vraća u glavni tok kroz pregled i obavezni zeleni CI. Ne postoji dugotrajna razvojna grana. Eksperimentalne reference ostaju sačuvane radi reprodukcije.
+Historija do oznake `bisect-bad` linearna je radi eksperimenta s Git Bisectom. Nakon ispravke primijenjen je rad na kratkotrajnim granama i pregled izmjena kroz zahtjeve za spajanje (PR). Funkcionalne grane polaze od grane `main`, a uslov za spajanje je uspješna CI provjera. Eksperimentalne grane i oznake čuvaju revizije potrebne za reprodukciju.
 
 | Grana ili oznaka | Namjena |
 |---|---|
-| main | Stabilna aplikacija sa ispravkom i CI |
-| bisect-good, bisect-bad, stable-corrected | Nepromjenjive referentne tačke |
-| feature/receiving-validation, feature/receiving-calculation | Zasebni zahtjevi za zajednički metod |
-| experiment/merge-conflict | Integracijska grana za pokušaj spajanja |
-| experiment/ai-review | Nespajani prijem po manifestu s kontrolnim defektima |
-| demo/required-check | Crvena i zelena revizija PR-a #1 |
-| feature/research-evidence | Dokazi i materijali za završni izvještaj |
+| `main` | Stabilna aplikacija s ispravkom regresije i CI provjerom |
+| `bisect-good`, `bisect-bad`, `stable-corrected` | Referentne revizije prije regresije, na kraju defektne historije i poslije ispravke |
+| `feature/receiving-validation`, `feature/receiving-calculation` | Nezavisne izmjene validacije prijema i preračunavanja pakovanja |
+| `experiment/merge-conflict` | Eksperimentalno spajanje s primijenjenim AI rješenjem |
+| `experiment/ai-review`, `experiment/ai-review-fix` | Izvorna i ispravljena revizija za recenziju grupnog prijema |
+| `demo/required-check` | Neuspješna i uspješna revizija demonstracijskog PR-a #1 |
+| `feature/research-evidence` | Dokumentacija i istraživački dokazi |
 
-Repozitorij je javan uz izričito odobrenje korisnika. GitHub je odbio upis workflowa preko HTTPS tokena bez workflow ovlaštenja. Za objavu je upotrijebljen postojeći autorizovani SSH pristup istom repozitoriju. Početna objava prethodila je uvođenju zaštite. Podešavanje je potvrđeno čitanjem API-ja. Zaštita nije zaobiđena pri demonstraciji.
+Repozitorij je javno dostupan. Na grani `main` zaštita zahtijeva PR i ažurnu, uspješnu provjeru `Warehouse tests`. Pravila vrijede i za administratore. Prisilni upis i brisanje grane su zabranjeni. Postavke su dokumentovane GitHub API zapisom. [Repozitorij](https://github.com/haristucakovic/smartwarehouse) · [Zapis postavki zaštite](../experiments/ci/protection.json)
+
+CI se pokreće pri upisu na `main` i pri izmjenama PR-a usmjerenog prema toj grani. Posao instalira zavisnosti iz `requirements.txt`, pokreće Pytest s mjerenjem pokrivenosti grana i generiše JUnit i coverage XML. Korak s uslovom `always()` pohranjuje dostupne izvještaje i kada testovi ne prođu. U tom slučaju posao završava neuspjehom.
+
+## Provjera na GitHubu
 
 ```sh
 gh api repos/haristucakovic/smartwarehouse/branches/main/protection
@@ -20,5 +24,3 @@ gh pr view 1 --repo haristucakovic/smartwarehouse --json headRefOid,mergeStateSt
 gh run view 48820062358 --repo haristucakovic/smartwarehouse --log-failed
 gh run view 48820251283 --repo haristucakovic/smartwarehouse
 ```
-
-CI za svaki push na main i PR prema main instalira zaključane zavisnosti, izvršava testove uz branch coverage i kreira JUnit i coverage XML. Korak za arhiviranje koristi always() i čuva raspoložive izvještaje i kada test ne prođe. Neuspješan pytest vraća neuspjeh cijelog posla. Rekonstrukcija postavki za drugi repozitorij je moguća kroz Settings → Branches → pravilo za main, obavezni PR, obavezne ažurne provjere Warehouse tests, primjena na administratore, zabranjeni force push i brisanje grane.
