@@ -1,0 +1,11 @@
+Quantities are (available, reserved, physical). Each case starts with a fresh warehouse.
+legacy: receive('MON', (5,)) | (7, 3, 10) -> (12, 3, 15) | accepted
+below-limit: receive('MON', (3, 83)) | (7, 3, 10) -> (256, 3, 259) | accepted
+at-limit: receive('MON', (25, 10)) | (7, 3, 10) -> (257, 3, 260) | accepted
+above-limit: receive('MON', (251,)) | (7, 3, 10) -> (7, 3, 10) | ValueError: Receive at most 250 units per receipt.
+converted-above-limit: receive('MON', (21, 12)) | (7, 3, 10) -> (7, 3, 10) | ValueError: Receive at most 250 units per receipt.
+negative-pack-size: receive('MON', (2, -1)) | (7, 3, 10) -> (7, 3, 10) | ValueError: Quantity must be a whole number of at least 1.
+fractional-pack-size: receive('MON', (2, 1.5)) | (7, 3, 10) -> (7, 3, 10) | ValueError: Quantity must be a whole number of at least 1.
+boolean-pack-size: receive('MON', (2, True)) | (7, 3, 10) -> (7, 3, 10) | ValueError: Quantity must be a whole number of at least 1.
+unknown-sku: receive('OTHER', (2, 12)) | (7, 3, 10) -> (7, 3, 10) | ValueError: Unknown SKU: OTHER.
+9 supplemental checks passed.

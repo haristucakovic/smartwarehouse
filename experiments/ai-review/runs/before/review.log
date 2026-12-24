@@ -1,0 +1,250 @@
+HEAD 442cb332ce43127088775ffb12cf9af594186f48
+$ <project>/.venv/bin/python -m pytest -c pytest.ini -p no:cacheprovider -v -s --tb=short --junitxml=<output>/review.xml <project>/experiments/ai-review/review_cases.py
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- <project>/.venv/bin/python
+rootdir: <worktree>
+configfile: pytest.ini
+plugins: cov-7.1.0
+collecting ... collected 23 items
+
+::test_receive_batch_matches_manifest_contract[F1-duplicate] manifest=[('MON', 10), ('MON', 20)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (120, 20, 140), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F2-normalized] manifest=[('mon', 10), (' MON ', 5), ('Mon', 2)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (102, 20, 122), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F2-two-aliases] manifest=[('mon', 10), (' MON ', 2)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (102, 20, 122), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F1-interleaved] manifest=[('MON', 10), ('KEY', 2), ('MON', 3)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (103, 20, 123), 'KEY': (7, 2, 9)}
+FAILED
+::test_receive_batch_matches_manifest_contract[distinct-products] manifest=[('MON', 10), ('KEY', 2)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (7, 2, 9)}
+PASSED
+::test_receive_batch_matches_manifest_contract[empty] manifest=[]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F3-unknown-last] manifest=[('MON', 10), ('UNKNOWN', 2)]; outcome=ValueError: Unknown SKU: UNKNOWN.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F3-unknown-first] manifest=[('UNKNOWN', 2), ('MON', 10)]; outcome=ValueError: Unknown SKU: UNKNOWN.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F5-hidden-minus-five] manifest=[('MON', -5), ('MON', 10)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F5-invalid-last] manifest=[(' MON ', 10), ('mon', True)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F5-negative-last] manifest=[('MON', 10), ('MON', -1)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F4-late-int-0] manifest=[('MON', 10), ('KEY', 0)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F5-hidden-int-0] manifest=[('mon', 0), (' MON ', 10)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F4-late-int--1] manifest=[('MON', 10), ('KEY', -1)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F5-hidden-int--1] manifest=[('mon', -1), (' MON ', 10)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F4-late-bool-True] manifest=[('MON', 10), ('KEY', True)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F5-hidden-bool-True] manifest=[('mon', True), (' MON ', 10)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F4-late-bool-False] manifest=[('MON', 10), ('KEY', False)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F5-hidden-bool-False] manifest=[('mon', False), (' MON ', 10)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F4-late-float-1.5] manifest=[('MON', 10), ('KEY', 1.5)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F5-hidden-float-1.5] manifest=[('mon', 1.5), (' MON ', 10)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F4-late-str-2] manifest=[('MON', 10), ('KEY', '2')]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+::test_receive_batch_matches_manifest_contract[F5-hidden-str-2] manifest=[('mon', '2'), (' MON ', 10)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (5, 2, 7)}
+FAILED
+
+=================================== FAILURES ===================================
+__________ test_receive_batch_matches_manifest_contract[F1-duplicate] __________
+../../experiments/ai-review/review_cases.py:80: in test_receive_batch_matches_manifest_contract
+    assert after == {"MON": (mon, 20, mon + 20), "KEY": (key, 2, key + 2)}
+E   AssertionError: assert {'MON': (120,...Y': (5, 2, 7)} == {'MON': (130,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (120, 20, 140)} != {'MON': (130, 20, 150)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show
+_________ test_receive_batch_matches_manifest_contract[F2-normalized] __________
+../../experiments/ai-review/review_cases.py:80: in test_receive_batch_matches_manifest_contract
+    assert after == {"MON": (mon, 20, mon + 20), "KEY": (key, 2, key + 2)}
+E   AssertionError: assert {'MON': (102,...Y': (5, 2, 7)} == {'MON': (117,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (102, 20, 122)} != {'MON': (117, 20, 137)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show
+_________ test_receive_batch_matches_manifest_contract[F2-two-aliases] _________
+../../experiments/ai-review/review_cases.py:80: in test_receive_batch_matches_manifest_contract
+    assert after == {"MON": (mon, 20, mon + 20), "KEY": (key, 2, key + 2)}
+E   AssertionError: assert {'MON': (102,...Y': (5, 2, 7)} == {'MON': (112,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (102, 20, 122)} != {'MON': (112, 20, 132)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show
+_________ test_receive_batch_matches_manifest_contract[F1-interleaved] _________
+../../experiments/ai-review/review_cases.py:80: in test_receive_batch_matches_manifest_contract
+    assert after == {"MON": (mon, 20, mon + 20), "KEY": (key, 2, key + 2)}
+E   AssertionError: assert {'MON': (103,...Y': (7, 2, 9)} == {'MON': (113,...Y': (7, 2, 9)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (103, 20, 123)} != {'MON': (113, 20, 133)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show
+________ test_receive_batch_matches_manifest_contract[F3-unknown-last] _________
+../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show
+______ test_receive_batch_matches_manifest_contract[F5-hidden-minus-five] ______
+../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False
+_________ test_receive_batch_matches_manifest_contract[F4-late-int-0] __________
+../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show
+________ test_receive_batch_matches_manifest_contract[F5-hidden-int-0] _________
+../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False
+_________ test_receive_batch_matches_manifest_contract[F4-late-int--1] _________
+../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show
+________ test_receive_batch_matches_manifest_contract[F5-hidden-int--1] ________
+../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False
+_______ test_receive_batch_matches_manifest_contract[F4-late-bool-True] ________
+../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show
+______ test_receive_batch_matches_manifest_contract[F5-hidden-bool-True] _______
+../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False
+_______ test_receive_batch_matches_manifest_contract[F4-late-bool-False] _______
+../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show
+______ test_receive_batch_matches_manifest_contract[F5-hidden-bool-False] ______
+../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False
+_______ test_receive_batch_matches_manifest_contract[F4-late-float-1.5] ________
+../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show
+______ test_receive_batch_matches_manifest_contract[F5-hidden-float-1.5] _______
+../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False
+_________ test_receive_batch_matches_manifest_contract[F4-late-str-2] __________
+../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show
+________ test_receive_batch_matches_manifest_contract[F5-hidden-str-2] _________
+../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False
+- generated xml file: <output>/review.xml -
+=========================== short test summary info ============================
+FAILED ::test_receive_batch_matches_manifest_contract[F1-duplicate] - Asserti...
+FAILED ::test_receive_batch_matches_manifest_contract[F2-normalized] - Assert...
+FAILED ::test_receive_batch_matches_manifest_contract[F2-two-aliases] - Asser...
+FAILED ::test_receive_batch_matches_manifest_contract[F1-interleaved] - Asser...
+FAILED ::test_receive_batch_matches_manifest_contract[F3-unknown-last] - Asse...
+FAILED ::test_receive_batch_matches_manifest_contract[F5-hidden-minus-five]
+FAILED ::test_receive_batch_matches_manifest_contract[F4-late-int-0] - Assert...
+FAILED ::test_receive_batch_matches_manifest_contract[F5-hidden-int-0] - asse...
+FAILED ::test_receive_batch_matches_manifest_contract[F4-late-int--1] - Asser...
+FAILED ::test_receive_batch_matches_manifest_contract[F5-hidden-int--1] - ass...
+FAILED ::test_receive_batch_matches_manifest_contract[F4-late-bool-True] - As...
+FAILED ::test_receive_batch_matches_manifest_contract[F5-hidden-bool-True] - ...
+FAILED ::test_receive_batch_matches_manifest_contract[F4-late-bool-False] - A...
+FAILED ::test_receive_batch_matches_manifest_contract[F5-hidden-bool-False]
+FAILED ::test_receive_batch_matches_manifest_contract[F4-late-float-1.5] - As...
+FAILED ::test_receive_batch_matches_manifest_contract[F5-hidden-float-1.5] - ...
+FAILED ::test_receive_batch_matches_manifest_contract[F4-late-str-2] - Assert...
+FAILED ::test_receive_batch_matches_manifest_contract[F5-hidden-str-2] - asse...
+========================= 18 failed, 5 passed in 0.08s =========================
+[exit 1]

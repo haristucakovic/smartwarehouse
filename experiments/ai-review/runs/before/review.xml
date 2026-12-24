@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="18" skipped="0" tests="23" time="0.078" timestamp="2026-12-11T20:33:15.972618+01:00" hostname="local"><testcase classname="" name="test_receive_batch_matches_manifest_contract[F1-duplicate]" time="0.001"><failure message="AssertionError: assert {'MON': (120,...Y': (5, 2, 7)} == {'MON': (130,...Y': (5, 2, 7)}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'MON': (120, 20, 140)} != {'MON': (130, 20, 150)}&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;    {...&#10;  &#10;  ...Full output truncated, use '-vv' to show">../../experiments/ai-review/review_cases.py:80: in test_receive_batch_matches_manifest_contract
+    assert after == {"MON": (mon, 20, mon + 20), "KEY": (key, 2, key + 2)}
+E   AssertionError: assert {'MON': (120,...Y': (5, 2, 7)} == {'MON': (130,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (120, 20, 140)} != {'MON': (130, 20, 150)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F2-normalized]" time="0.001"><failure message="AssertionError: assert {'MON': (102,...Y': (5, 2, 7)} == {'MON': (117,...Y': (5, 2, 7)}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'MON': (102, 20, 122)} != {'MON': (117, 20, 137)}&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;    {...&#10;  &#10;  ...Full output truncated, use '-vv' to show">../../experiments/ai-review/review_cases.py:80: in test_receive_batch_matches_manifest_contract
+    assert after == {"MON": (mon, 20, mon + 20), "KEY": (key, 2, key + 2)}
+E   AssertionError: assert {'MON': (102,...Y': (5, 2, 7)} == {'MON': (117,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (102, 20, 122)} != {'MON': (117, 20, 137)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F2-two-aliases]" time="0.001"><failure message="AssertionError: assert {'MON': (102,...Y': (5, 2, 7)} == {'MON': (112,...Y': (5, 2, 7)}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'MON': (102, 20, 122)} != {'MON': (112, 20, 132)}&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;    {...&#10;  &#10;  ...Full output truncated, use '-vv' to show">../../experiments/ai-review/review_cases.py:80: in test_receive_batch_matches_manifest_contract
+    assert after == {"MON": (mon, 20, mon + 20), "KEY": (key, 2, key + 2)}
+E   AssertionError: assert {'MON': (102,...Y': (5, 2, 7)} == {'MON': (112,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (102, 20, 122)} != {'MON': (112, 20, 132)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F1-interleaved]" time="0.001"><failure message="AssertionError: assert {'MON': (103,...Y': (7, 2, 9)} == {'MON': (113,...Y': (7, 2, 9)}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'MON': (103, 20, 123)} != {'MON': (113, 20, 133)}&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;    {...&#10;  &#10;  ...Full output truncated, use '-vv' to show">../../experiments/ai-review/review_cases.py:80: in test_receive_batch_matches_manifest_contract
+    assert after == {"MON": (mon, 20, mon + 20), "KEY": (key, 2, key + 2)}
+E   AssertionError: assert {'MON': (103,...Y': (7, 2, 9)} == {'MON': (113,...Y': (7, 2, 9)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (103, 20, 123)} != {'MON': (113, 20, 133)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[distinct-products]" time="0.000" /><testcase classname="" name="test_receive_batch_matches_manifest_contract[empty]" time="0.000" /><testcase classname="" name="test_receive_batch_matches_manifest_contract[F3-unknown-last]" time="0.001"><failure message="AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;    {...&#10;  &#10;  ...Full output truncated, use '-vv' to show">../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F3-unknown-first]" time="0.000" /><testcase classname="" name="test_receive_batch_matches_manifest_contract[F5-hidden-minus-five]" time="0.000"><failure message="assert True == False">../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F5-invalid-last]" time="0.000" /><testcase classname="" name="test_receive_batch_matches_manifest_contract[F5-negative-last]" time="0.000" /><testcase classname="" name="test_receive_batch_matches_manifest_contract[F4-late-int-0]" time="0.001"><failure message="AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;    {...&#10;  &#10;  ...Full output truncated, use '-vv' to show">../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F5-hidden-int-0]" time="0.000"><failure message="assert True == False">../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F4-late-int--1]" time="0.001"><failure message="AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;    {...&#10;  &#10;  ...Full output truncated, use '-vv' to show">../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F5-hidden-int--1]" time="0.000"><failure message="assert True == False">../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F4-late-bool-True]" time="0.001"><failure message="AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;    {...&#10;  &#10;  ...Full output truncated, use '-vv' to show">../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F5-hidden-bool-True]" time="0.000"><failure message="assert True == False">../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F4-late-bool-False]" time="0.001"><failure message="AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;    {...&#10;  &#10;  ...Full output truncated, use '-vv' to show">../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F5-hidden-bool-False]" time="0.000"><failure message="assert True == False">../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F4-late-float-1.5]" time="0.001"><failure message="AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;    {...&#10;  &#10;  ...Full output truncated, use '-vv' to show">../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F5-hidden-float-1.5]" time="0.000"><failure message="assert True == False">../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F4-late-str-2]" time="0.001"><failure message="AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;    {...&#10;  &#10;  ...Full output truncated, use '-vv' to show">../../experiments/ai-review/review_cases.py:82: in test_receive_batch_matches_manifest_contract
+    assert after == before
+E   AssertionError: assert {'MON': (110,...Y': (5, 2, 7)} == {'MON': (100,...Y': (5, 2, 7)}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'MON': (110, 20, 130)} != {'MON': (100, 20, 120)}
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E       {...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase><testcase classname="" name="test_receive_batch_matches_manifest_contract[F5-hidden-str-2]" time="0.000"><failure message="assert True == False">../../experiments/ai-review/review_cases.py:77: in test_receive_batch_matches_manifest_contract
+    assert accepted == expected_acceptance
+E   assert True == False</failure></testcase></testsuite></testsuites>

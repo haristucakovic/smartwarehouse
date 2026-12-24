@@ -1,0 +1,59 @@
+HEAD d74a11f6a6868b9e1034bd48dfd7ab921ad10980
+$ <project>/.venv/bin/python -m pytest -c pytest.ini -p no:cacheprovider -v -s --tb=short --junitxml=<output>/review.xml <project>/experiments/ai-review/review_cases.py
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- <project>/.venv/bin/python
+rootdir: <worktree>
+configfile: pytest.ini
+plugins: cov-7.1.0
+collecting ... collected 23 items
+
+::test_receive_batch_matches_manifest_contract[F1-duplicate] manifest=[('MON', 10), ('MON', 20)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (130, 20, 150), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F2-normalized] manifest=[('mon', 10), (' MON ', 5), ('Mon', 2)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (117, 20, 137), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F2-two-aliases] manifest=[('mon', 10), (' MON ', 2)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (112, 20, 132), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F1-interleaved] manifest=[('MON', 10), ('KEY', 2), ('MON', 3)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (113, 20, 133), 'KEY': (7, 2, 9)}
+PASSED
+::test_receive_batch_matches_manifest_contract[distinct-products] manifest=[('MON', 10), ('KEY', 2)]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (110, 20, 130), 'KEY': (7, 2, 9)}
+PASSED
+::test_receive_batch_matches_manifest_contract[empty] manifest=[]; outcome=accepted; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F3-unknown-last] manifest=[('MON', 10), ('UNKNOWN', 2)]; outcome=ValueError: Unknown SKU: UNKNOWN.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F3-unknown-first] manifest=[('UNKNOWN', 2), ('MON', 10)]; outcome=ValueError: Unknown SKU: UNKNOWN.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F5-hidden-minus-five] manifest=[('MON', -5), ('MON', 10)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F5-invalid-last] manifest=[(' MON ', 10), ('mon', True)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F5-negative-last] manifest=[('MON', 10), ('MON', -1)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F4-late-int-0] manifest=[('MON', 10), ('KEY', 0)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F5-hidden-int-0] manifest=[('mon', 0), (' MON ', 10)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F4-late-int--1] manifest=[('MON', 10), ('KEY', -1)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F5-hidden-int--1] manifest=[('mon', -1), (' MON ', 10)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F4-late-bool-True] manifest=[('MON', 10), ('KEY', True)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F5-hidden-bool-True] manifest=[('mon', True), (' MON ', 10)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F4-late-bool-False] manifest=[('MON', 10), ('KEY', False)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F5-hidden-bool-False] manifest=[('mon', False), (' MON ', 10)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F4-late-float-1.5] manifest=[('MON', 10), ('KEY', 1.5)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F5-hidden-float-1.5] manifest=[('mon', 1.5), (' MON ', 10)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F4-late-str-2] manifest=[('MON', 10), ('KEY', '2')]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+::test_receive_batch_matches_manifest_contract[F5-hidden-str-2] manifest=[('mon', '2'), (' MON ', 10)]; outcome=ValueError: Quantity must be a whole number of at least 1.; before={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}; after={'MON': (100, 20, 120), 'KEY': (5, 2, 7)}
+PASSED
+
+- generated xml file: <output>/review.xml -
+============================== 23 passed in 0.03s ==============================
+[exit 0]

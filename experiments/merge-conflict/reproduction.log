@@ -1,0 +1,22 @@
++ cd .local/conflict
++ git rev-parse HEAD
+0ef14a972246af084f6fd1bf48b5c3a90c4e2d34
++ git rev-parse feature/receiving-calculation
+2ec395e8b0ae0bc74cbfbc0e5d8ace34968f1a45
++ git merge-base HEAD feature/receiving-calculation
+e631800d24eff8789c0212d910766aa49982bedd
++ status=0
++ git -c rerere.enabled=false merge --no-ff feature/receiving-calculation
+Auto-merging warehouse/service.py
+CONFLICT (content): Merge conflict in warehouse/service.py
+Automatic merge failed; fix conflicts and then commit the result.
++ status=1
++ test 1 = 1
++ git status --short
+A  tests/test_receipt_packs.py
+UU warehouse/service.py
++ git ls-files -u warehouse/service.py
+100644 23f459ced99bf452483db7677bdce924cd1cb563 1	warehouse/service.py
+100644 9cce01d8106c5b5e947baca21560985c9861b77b 2	warehouse/service.py
+100644 180163f0363a6dee17a658041f1f8349c7667226 3	warehouse/service.py
++ cmp warehouse/service.py ../../experiments/merge-conflict/conflicted.py.txt

@@ -1,0 +1,20 @@
+diff --git a/experiments/merge-conflict/conflicted.py.txt b/.local/conflict/warehouse/service.py
+index 6e0a553..df532f3 100644
+--- a/experiments/merge-conflict/conflicted.py.txt
++++ b/.local/conflict/warehouse/service.py
+@@ -25,14 +25,10 @@ class Warehouse:
+ 
+     def receive(self, sku: str, count: int, pack_size: int = 1) -> None:
+         stock = self.stock(sku)
+-<<<<<<< HEAD
+-        units = quantity(count)
++        units = quantity(count) * quantity(pack_size)
+         if units > 250:
+             raise ValueError("Receive at most 250 units per receipt.")
+         stock.available += units
+-=======
+-        stock.available += quantity(count) * quantity(pack_size)
+->>>>>>> feature/receiving-calculation
+ 
+     def create_order(
+         self, quantities: dict[str, int], priority: OrderPriority = OrderPriority.NORMAL
